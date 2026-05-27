@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Case Studies — Olive Growth</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --olive:#5B6C2C;--olive-light:#8A9A54;--olive-dark:#3D4A1A;
+      --cream:#FAF7EF;--cream-dark:#F2EBD9;--gold:#C9A84C;--gold-light:#E8CC80;
+      --text:#1C1C1C;--text-mid:#4A4A4A;--text-soft:#6E6E6E;
+      --border:rgba(91,108,44,0.15);--shadow:0 4px 24px rgba(91,108,44,0.12);
+      --shadow-lg:0 12px 48px rgba(91,108,44,0.18);--radius:12px;--radius-lg:20px;
+      --t:0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;border:none;outline:none;font-family:inherit}
+    .container{max-width:1160px;margin:0 auto;padding:0 24px}
+    .btn-gold{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#fff;padding:14px 28px;border-radius:50px;font-size:15px;font-weight:700;transition:var(--t);border:none;cursor:pointer;white-space:nowrap}
+    .btn-gold:hover{background:#b8960c;transform:translateY(-2px)}
+    .h2{font-size:clamp(28px,4vw,46px);font-weight:900;letter-spacing:-1.5px;line-height:1.1}
+    .h2 em{color:var(--olive);font-style:normal}
+    .label-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(91,108,44,.08);color:var(--olive);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:16px}
+    .fade-up{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.vis{opacity:1;transform:translateY(0)}
+    .s1{transition-delay:.1s}.s2{transition-delay:.2s}.s3{transition-delay:.3s}.s4{transition-delay:.4s}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--olive)}
+    .logo-icon{width:34px;height:34px;border-radius:9px;background:var(--olive);display:flex;align-items:center;justify-content:center}
+    .logo-icon svg{fill:#fff}
+    .nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+    .nav-links a{font-size:14px;font-weight:500;color:var(--text-mid);transition:var(--t)}
+    .nav-links a:hover,.nav-links a.active{color:var(--olive)}
+    .nav-cta .btn-gold{padding:10px 22px;font-size:14px}
+    @media(max-width:880px){.nav-links{display:none}}
+
+    /* HERO */
+    .hero{padding:130px 0 80px;background:var(--olive-dark);position:relative;overflow:hidden;text-align:center}
+    .hero::before{content:'';position:absolute;top:-30%;left:-10%;width:80%;height:200%;background:radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 60%)}
+    .hero::after{content:'';position:absolute;bottom:-20%;right:-5%;width:40%;height:100%;background:radial-gradient(circle,rgba(255,255,255,.04) 0%,transparent 60%)}
+    .hero-inner{position:relative;z-index:1}
+    .hero h1{font-size:clamp(36px,5vw,64px);font-weight:900;letter-spacing:-2px;color:#fff;line-height:1.05;margin-bottom:18px}
+    .hero h1 em{color:var(--gold-light);font-style:normal}
+    .hero p{font-size:18px;color:rgba(255,255,255,.75);max-width:560px;margin:0 auto 40px}
+    .hero-stats{display:flex;justify-content:center;gap:48px;flex-wrap:wrap}
+    .hs{text-align:center}
+    .hs .n{font-size:42px;font-weight:900;color:#fff;letter-spacing:-1.5px;line-height:1}
+    .hs .l{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+
+    /* FILTER TABS */
+    .filter-section{padding:48px 0 0}
+    .filter-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .filter-tab{padding:10px 22px;border-radius:50px;font-size:14px;font-weight:700;border:2px solid var(--border);background:#fff;color:var(--text-soft);transition:var(--t);cursor:pointer}
+    .filter-tab:hover{border-color:var(--olive);color:var(--olive)}
+    .filter-tab.active{background:var(--olive);border-color:var(--olive);color:#fff}
+
+    /* CASE STUDY CARDS */
+    .cases-section{padding:52px 0 80px}
+    .cases-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+    @media(max-width:860px){.cases-grid{grid-template-columns:1fr}}
+
+    .case-card{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:var(--t);display:flex;flex-direction:column}
+    .case-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
+    .case-card[data-hidden]{display:none}
+
+    /* Card header band */
+    .cc-header{padding:28px 30px 24px;position:relative}
+    .cc-header::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+    .type-dental .cc-header::before{background:linear-gradient(90deg,#4E9FF5,#7FC5FF)}
+    .type-medspa .cc-header::before{background:linear-gradient(90deg,var(--olive),var(--gold))}
+    .type-medical .cc-header::before{background:linear-gradient(90deg,#A855F7,#EC4899)}
+    .type-dental .cc-header{background:#EEF7FF}
+    .type-medspa .cc-header{background:#F0F4E8}
+    .type-medical .cc-header{background:#FDF4FF}
+
+    .cc-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .cc-type-badge{font-size:11px;font-weight:800;padding:4px 12px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+    .type-dental .cc-type-badge{background:rgba(78,159,245,.12);color:#2563EB}
+    .type-medspa .cc-type-badge{background:rgba(91,108,44,.1);color:var(--olive)}
+    .type-medical .cc-type-badge{background:rgba(168,85,247,.1);color:#7C3AED}
+    .cc-location{font-size:13px;color:var(--text-soft)}
+
+    .cc-practice{font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+    .cc-tagline{font-size:14px;color:var(--text-mid)}
+
+    /* metrics row */
+    .cc-metrics{display:flex;gap:0;border-top:1px solid rgba(91,108,44,.1);margin-top:18px}
+    .cc-metric{flex:1;text-align:center;padding:14px 8px;position:relative}
+    .cc-metric+.cc-metric::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:rgba(91,108,44,.1)}
+    .cc-metric .mn{font-size:24px;font-weight:900;color:var(--olive);line-height:1}
+    .cc-metric .ml{font-size:11px;color:var(--text-soft);margin-top:3px}
+
+    /* body */
+    .cc-body{padding:26px 30px;flex:1;display:flex;flex-direction:column;gap:20px}
+    .cc-section-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft);margin-bottom:6px}
+    .cc-text{font-size:14px;line-height:1.65;color:var(--text-mid)}
+    .cc-text strong{color:var(--text)}
+
+    /* quote */
+    .cc-quote{background:var(--cream);border-radius:10px;padding:18px 20px;border-left:3px solid var(--olive)}
+    .cc-quote p{font-size:14px;line-height:1.65;color:var(--text-mid);font-style:italic;margin-bottom:10px}
+    .cc-quote p strong{color:var(--text);font-style:normal}
+    .cc-quote .cc-author{display:flex;align-items:center;gap:10px}
+    .cc-quote .ca-av{width:36px;height:36px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+    .cc-quote .ca-name{font-size:13px;font-weight:700}
+    .cc-quote .ca-role{font-size:11px;color:var(--text-soft)}
+
+    /* timeline inside card */
+    .cc-timeline{display:flex;flex-direction:column;gap:10px}
+    .ct-row{display:flex;align-items:flex-start;gap:12px}
+    .ct-month{font-size:11px;font-weight:800;color:var(--text-soft);width:48px;flex-shrink:0;padding-top:2px;text-transform:uppercase}
+    .ct-dot{width:10px;height:10px;border-radius:50%;background:var(--olive);flex-shrink:0;margin-top:4px}
+    .ct-text{font-size:13px;color:var(--text-mid);line-height:1.5}
+    .ct-text strong{color:var(--text)}
+
+    /* Featured / full-width case study */
+    .case-featured{border:2px solid var(--olive);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:28px;transition:var(--t)}
+    .case-featured:hover{box-shadow:var(--shadow-lg)}
+    .cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    @media(max-width:760px){.cf-grid{grid-template-columns:1fr}}
+    .cf-left{background:var(--olive-dark);padding:40px 36px;display:flex;flex-direction:column;justify-content:space-between}
+    .cf-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:12px}
+    .cf-name{font-size:28px;font-weight:900;color:#fff;letter-spacing:-.5px;line-height:1.15;margin-bottom:8px}
+    .cf-sub{font-size:14px;color:rgba(255,255,255,.65);margin-bottom:32px}
+    .cf-metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .cfm{background:rgba(255,255,255,.08);border-radius:10px;padding:16px 14px}
+    .cfm .cfmn{font-size:28px;font-weight:900;color:var(--gold-light);letter-spacing:-1px;line-height:1}
+    .cfm .cfml{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px}
+    .cf-right{padding:40px 36px;background:#fff}
+    .cf-right .cc-section-label{margin-bottom:8px}
+    .cf-right .cc-text{margin-bottom:20px}
+
+    /* CTA */
+    .cta-section{padding:96px 0;background:linear-gradient(135deg,var(--olive-dark),var(--olive))}
+    .cta-inner{text-align:center}
+    .cta-inner h2{font-size:clamp(28px,4vw,48px);font-weight:900;color:#fff;letter-spacing:-1.5px;margin-bottom:14px;line-height:1.1}
+    .cta-inner h2 span{color:var(--gold-light)}
+    .cta-inner p{font-size:16px;color:rgba(255,255,255,.75);margin-bottom:32px}
+    .cta-search{display:flex;max-width:540px;margin:0 auto 14px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:50px;overflow:hidden;backdrop-filter:blur(10px)}
+    .cta-search input{flex:1;border:none;outline:none;background:transparent;font-size:15px;color:#fff;padding:15px 20px;font-family:inherit}
+    .cta-search input::placeholder{color:rgba(255,255,255,.5)}
+    .cta-search .go-btn{background:var(--gold);color:#fff;font-size:14px;font-weight:700;padding:11px 22px;border-radius:50px;margin:5px;border:none;cursor:pointer}
+
+    /* FOOTER */
+    footer{background:var(--olive-dark);padding:48px 0 24px}
+    .footer-bottom{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:20px}
+    .footer-links{display:flex;gap:24px;flex-wrap:wrap}
+    .footer-links a{font-size:13px;color:rgba(255,255,255,.5);transition:var(--t)}
+    .footer-links a:hover{color:var(--gold-light)}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container nav-inner">
+    <a href="olive-growth.html" class="nav-logo">
+      <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div>
+      Olive Growth
+    </a>
+    <ul class="nav-links">
+      <li><a href="olive-growth.html#features">Features</a></li>
+      <li><a href="case-studies.html" class="active">Case Studies</a></li>
+      <li><a href="features.html">Features</a></li>
+      <li><a href="olive-growth.html#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn-gold" onclick="window.location='ai-report.html'">Get My Free AI Report</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="label-chip fade-up" style="background:rgba(255,255,255,.1);color:var(--gold-light);margin-bottom:20px">📊 Real Results</div>
+    <h1 class="fade-up s1">Real practices.<br><em>Real growth.</em></h1>
+    <p class="fade-up s2">Every number below came from an actual practice using Olive Growth. No projections. No averages. Just what happened.</p>
+    <div class="hero-stats fade-up s3">
+      <div class="hs"><div class="n">500+</div><div class="l">Practices served</div></div>
+      <div class="hs"><div class="n">$42k</div><div class="l">Avg. added monthly revenue</div></div>
+      <div class="hs"><div class="n">47%</div><div class="l">Avg. patient retention lift</div></div>
+      <div class="hs"><div class="n">72 hrs</div><div class="l">To first results</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER -->
+<section class="filter-section">
+  <div class="container">
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterCards('all',this)">All Specialties</button>
+      <button class="filter-tab" onclick="filterCards('dental',this)">🦷 Dental</button>
+      <button class="filter-tab" onclick="filterCards('medspa',this)">✨ Medical Spa</button>
+      <button class="filter-tab" onclick="filterCards('medical',this)">🏥 Medical Practice</button>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section class="cases-section">
+  <div class="container">
+
+    <!-- FEATURED CASE STUDY -->
+    <div class="case-featured fade-up" data-type="dental">
+      <div class="cf-grid">
+        <div class="cf-left">
+          <div>
+            <div class="cf-label">🏆 Featured Case Study · Dental</div>
+            <div class="cf-name">ClearSmile Dental Group</div>
+            <div class="cf-sub">General &amp; Cosmetic Dentistry · Austin, TX · 3 locations</div>
+          </div>
+          <div class="cf-metrics">
+            <div class="cfm"><div class="cfmn">$127k</div><div class="cfml">Added monthly revenue</div></div>
+            <div class="cfm"><div class="cfmn">+340</div><div class="cfml">New patients in 90 days</div></div>
+            <div class="cfm"><div class="cfmn">4.9★</div><div class="cfml">Google rating (was 3.6)</div></div>
+            <div class="cfm"><div class="cfmn">–52%</div><div class="cfml">No-show reduction</div></div>
+          </div>
+        </div>
+        <div class="cf-right">
+          <div class="cc-section-label">The Challenge</div>
+          <p class="cc-text">ClearSmile was a 3-location group being squeezed by a new DSO that opened nearby. Their Google ranking dropped from #2 to #7, reviews were stagnant at 47, and their hygiene books had 18–22 empty slots per week across all locations. They'd tried two agencies with no meaningful results.</p>
+
+          <div class="cc-section-label">What We Did</div>
+          <p class="cc-text">We launched a <strong>full-practice growth engine</strong>: reactivation SMS to 1,847 lapsed patients, automated hygiene recall sequences, a review generation funnel that sent post-appointment texts, 8 SEO articles per month targeting dental implants and cosmetic searches in Austin, plus Google and Meta retargeting for cosmetic cases.</p>
+
+          <div class="cc-section-label">Results Timeline</div>
+          <div class="cc-timeline" style="margin-bottom:0">
+            <div class="ct-row"><div class="ct-month">Week 1</div><div class="ct-dot"></div><div class="ct-text"><strong>84 lapsed patients</strong> responded to initial SMS blast</div></div>
+            <div class="ct-row"><div class="ct-month">Month 1</div><div class="ct-dot"></div><div class="ct-text">Reviews jumped from 47 → 112. Hygiene books <strong>93% full</strong> across all locations</div></div>
+            <div class="ct-row"><div class="ct-month">Month 3</div><div class="ct-dot"></div><div class="ct-text">Ranking #1 for "dental implants Austin" and "cosmetic dentist Austin". <strong>+$127k MRR</strong></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD GRID -->
+    <div class="cases-grid" id="casesGrid">
+
+      <!-- Dental 1 -->
+      <div class="case-card type-dental fade-up s1" data-type="dental">
+        <div class="cc-header">
+          <div class="cc-meta">
+            <span class="cc-type-badge">🦷 Dental</span>
+            <span class="cc-location">📍 Denver, CO</span>
+          </div>
+          <div class="cc-practice">Shen Family Dentistry</div>
+          <div class="cc-tagline">General dentistry · Solo practice · 1,800 active patients</div>
+          <div class="cc-metrics">
+            <div class="cc-metric"><div class="mn" data-target="62">0</div><div class="ml">Patients reactivated month 1</div></div>
+            <div class="cc-metric"><div class="mn">4.9★</div><div class="ml">Google (was 3.8)</div></div>
+            <div class="cc-metric"><div class="mn" data-target="41">$0k</div><div class="ml">Added monthly revenue</div></div>
+          </div>
+        </div>
+        <div class="cc-body">
+          <div>
+            <div class="cc-section-label">Challenge</div>
+            <p class="cc-text">Solo GP with 400+ lapsed patients and a 3.8★ Google rating dragging down new patient acquisition. No marketing automation whatsoever.</p>
+          </div>
+          <div>
+            <div class="cc-section-label">What changed</div>
+            <p class="cc-text">Reactivation SMS campaign in week 1. Automated review requests post-appointment. Monthly SEO content for "family dentist Denver" and "teeth whitening Denver".</p>
+          </div>
+          <div class="cc-quote">
+            <p>"62 patients in month one. My front desk has <strong>never been this busy</strong> — in a good way."</p>
+            <div class="cc-author"><div class="ca-av">DS</div><div><div class="ca-name">Dr. David Shen, DDS</div><div class="ca-role">Owner, Shen Family Dentistry</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dental 2 -->
+      <div class="case-card type-dental fade-up s2" data-type="dental">
+        <div class="cc-header">
+          <div class="cc-meta">
+            <span class="cc-type-badge">🦷 Dental</span>
+            <span class="cc-location">📍 Phoenix, AZ</span>
+          </div>
+          <div class="cc-practice">Bright Smile Orthodontics</div>
+          <div class="cc-tagline">Orthodontics · Multi-doc · Invisalign Diamond Provider</div>
+          <div class="cc-metrics">
+            <div class="cc-metric"><div class="mn">340</div><div class="ml">Google reviews (was 22)</div></div>
+            <div class="cc-metric"><div class="mn">#1</div><div class="ml">Rank for "Invisalign Phoenix"</div></div>
+            <div class="cc-metric"><div class="mn" data-target="68">$0k</div><div class="ml">Added monthly revenue</div></div>
+          </div>
+        </div>
+        <div class="cc-body">
+          <div>
+            <div class="cc-section-label">Challenge</div>
+            <p class="cc-text">Invisalign Diamond Provider but invisible online. 22 Google reviews vs. 400+ at a nearby competitor. New patient flow had plateaued for 18 months despite being a top-tier practice.</p>
+          </div>
+          <div>
+            <div class="cc-section-label">What changed</div>
+            <p class="cc-text">Review engine sent post-banding and post-debond texts. SEO articles for Invisalign, braces, and teen orthodontics in Phoenix. Meta retargeting for Invisalign consultation page visitors.</p>
+          </div>
+          <div class="cc-quote">
+            <p>"We went from 22 to 340 reviews in 8 months. New patients <strong>specifically mention our reviews</strong> when they call."</p>
+            <div class="cc-author"><div class="ca-av">AL</div><div><div class="ca-name">Dr. Amanda Liu, DMD</div><div class="ca-role">Owner, Bright Smile Orthodontics</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MedSpa 1 -->
+      <div class="case-card type-medspa fade-up s1" data-type="medspa">
+        <div class="cc-header">
+          <div class="cc-meta">
+            <span class="cc-type-badge">✨ Medical Spa</span>
+            <span class="cc-location">📍 Miami, FL</span>
+          </div>
+          <div class="cc-practice">Glow MedSpa</div>
+          <div class="cc-tagline">Aesthetics &amp; injectables · High-end medspa · Solo NP owner</div>
+          <div class="cc-metrics">
+            <div class="cc-metric"><div class="mn">4.9★</div><div class="ml">Rating (was 3.8)</div></div>
+            <div class="cc-metric"><div class="mn" data-target="58">$0k</div><div class="ml">Revenue added/month</div></div>
+            <div class="cc-metric"><div class="mn">3.8x</div><div class="ml">ROAS on retargeting ads</div></div>
+          </div>
+        </div>
+        <div class="cc-body">
+          <div>
+            <div class="cc-section-label">Challenge</div>
+            <p class="cc-text">Incredible patient experience and outcomes but virtually invisible online. 3.8★ rating, no review automation, and losing Botox clients to cheaper MedSpas ranking above on Google.</p>
+          </div>
+          <div>
+            <div class="cc-section-label">What changed</div>
+            <p class="cc-text">Review engine after every appointment. Meta retargeting for Botox, filler, and HydraFacial page visitors. Email flows for seasonal campaigns (summer glow, holiday packages). SEO for "Botox Miami" and "medspa near me."</p>
+          </div>
+          <div class="cc-quote">
+            <p>"I went from 3.8 to 4.9 stars in 4 months. Now when people walk in they say <strong>'I chose you because of your reviews.'</strong>"</p>
+            <div class="cc-author"><div class="ca-av">JK</div><div><div class="ca-name">Jennifer Kim, NP</div><div class="ca-role">Owner, Glow MedSpa</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MedSpa 2 -->
+      <div class="case-card type-medspa fade-up s2" data-type="medspa">
+        <div class="cc-header">
+          <div class="cc-meta">
+            <span class="cc-type-badge">✨ Medical Spa</span>
+            <span class="cc-location">📍 Scottsdale, AZ</span>
+          </div>
+          <div class="cc-practice">Nova Aesthetics Lounge</div>
+          <div class="cc-tagline">Luxury medspa · Botox · Morpheus8 · Body contouring</div>
+          <div class="cc-metrics">
+            <div class="cc-metric"><div class="mn" data-target="127">$0k</div><div class="ml">Monthly revenue lift</div></div>
+            <div class="cc-metric"><div class="mn">+89</div><div class="ml">New clients month 2</div></div>
+            <div class="cc-metric"><div class="mn">4.2x</div><div class="ml">ROAS on ad spend</div></div>
+          </div>
+        </div>
+        <div class="cc-body">
+          <div>
+            <div class="cc-section-label">Challenge</div>
+            <p class="cc-text">High-end medspa spending $4,000/month on a generic agency with no healthcare expertise. Poor local SEO, no patient reactivation, and a scattered social media presence.</p>
+          </div>
+          <div>
+            <div class="cc-section-label">What changed</div>
+            <p class="cc-text">Replaced the agency with Olive Growth. Launched Morpheus8 and body contouring retargeting campaigns. SMS lapse reactivation for clients who hadn't returned in 90+ days. SEO articles for high-value Scottsdale aesthetics searches.</p>
+          </div>
+          <div class="cc-quote">
+            <p>"We fired our agency of 2 years. Olive Growth <strong>cost less and delivered 5x the results</strong> in the first 60 days."</p>
+            <div class="cc-author"><div class="ca-av">TR</div><div><div class="ca-name">Taylor Rhodes</div><div class="ca-role">Owner, Nova Aesthetics Lounge</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medical 1 -->
+      <div class="case-card type-medical fade-up s1" data-type="medical">
+        <div class="cc-header">
+          <div class="cc-meta">
+            <span class="cc-type-badge">🏥 Medical Practice</span>
+            <span class="cc-location">📍 Dallas, TX</span>
+          </div>
+          <div class="cc-practice">Apex Family Medicine</div>
+          <div class="cc-tagline">Primary care · 3 physicians · Direct primary care model</div>
+          <div class="cc-metrics">
+            <div class="cc-metric"><div class="mn">40+</div><div class="ml">Inbound leads/month (SEO)</div></div>
+            <div class="cc-metric"><div class="mn" data-target="38">$0k</div><div class="ml">Added monthly revenue</div></div>
+            <div class="cc-metric"><div class="mn">–3</div><div class="ml">Vendors replaced</div></div>
+          </div>
+        </div>
+        <div class="cc-body">
+          <div>
+            <div class="cc-section-label">Challenge</div>
+            <p class="cc-text">DPC practice paying three separate vendors (SEO agency, email tool, social media manager) for mediocre results. New patient acquisition had flatlined and the practice couldn't break 800 members.</p>
+          </div>
+          <div>
+            <div class="cc-section-label">What changed</div>
+            <p class="cc-text">Consolidated to Olive Growth. Monthly DPC-specific SEO content. Email nurture sequences for prospective members. SMS reactivation for cancelled memberships. Google reputation management hit 4.8★.</p>
+          </div>
+          <div class="cc-quote">
+            <p>"We replaced 3 vendors for less money. The SEO blogs alone drive <strong>40+ new member inquiries</strong> per month."</p>
+            <div class="cc-author"><div class="ca-av">RN</div><div><div class="ca-name">Dr. Rafael Nunez, MD</div><div class="ca-role">Medical Director, Apex Family Medicine</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medical 2 -->
+      <div class="case-card type-medical fade-up s2" data-type="medical">
+        <div class="cc-header">
+          <div class="cc-meta">
+            <span class="cc-type-badge">🏥 Medical Practice</span>
+            <span class="cc-location">📍 Chicago, IL</span>
+          </div>
+          <div class="cc-practice">Summit Dermatology</div>
+          <div class="cc-tagline">Dermatology · Medical &amp; cosmetic · 2 providers</div>
+          <div class="cc-metrics">
+            <div class="cc-metric"><div class="mn">#1</div><div class="ml">Google rank for "dermatologist Chicago"</div></div>
+            <div class="cc-metric"><div class="mn" data-target="94">$0k</div><div class="ml">Added monthly revenue</div></div>
+            <div class="cc-metric"><div class="mn">290</div><div class="ml">New reviews in 6 months</div></div>
+          </div>
+        </div>
+        <div class="cc-body">
+          <div>
+            <div class="cc-section-label">Challenge</div>
+            <p class="cc-text">Booked 6 weeks out for medical derm but the cosmetic side (Botox, filler, laser) was underperforming. No marketing for cosmetic services, poor Google presence for high-value searches.</p>
+          </div>
+          <div>
+            <div class="cc-section-label">What changed</div>
+            <p class="cc-text">Separate SEO and ad campaigns for cosmetic vs medical derm. Email sequences for existing medical patients introducing cosmetic services. Google ads retargeting for Botox and filler page visitors.</p>
+          </div>
+          <div class="cc-quote">
+            <p>"Our cosmetic revenue went from <strong>$18k to $112k per month</strong> in under a year. The cross-sell strategy was something we'd never thought of."</p>
+            <div class="cc-author"><div class="ca-av">KC</div><div><div class="ca-name">Dr. Karen Chen, MD</div><div class="ca-role">Owner, Summit Dermatology</div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /cases-grid -->
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="label-chip fade-up" style="background:rgba(255,255,255,.1);color:var(--gold-light);margin:0 auto 18px">🚀 Your Turn</div>
+      <h2 class="fade-up s1">Ready to be our next<br><span>case study?</span></h2>
+      <p class="fade-up s2">Search your practice below to get your free AI report and see exactly what's possible for your location and specialty.</p>
+      <div class="cta-search fade-up s3">
+        <input type="text" placeholder="Search your practice name & city..." id="ctaInput"/>
+        <button class="go-btn" onclick="goScan()">Get My Free Report →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span style="color:rgba(255,255,255,.4)">© 2025 Olive Growth. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="olive-growth.html">Home</a>
+        <a href="dental-practices.html">Dental</a>
+        <a href="features.html">Features</a>
+        <a href="ai-report.html">AI Report</a>
+        <a href="olive-growth.html#pricing">Pricing</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll animations
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('vis');
+        e.target.querySelectorAll('[data-target]').forEach(el => animCount(el));
+      }
+    });
+  },{threshold:0.12});
+  document.querySelectorAll('.fade-up,.case-card,.case-featured').forEach(el=>obs.observe(el));
+
+  function animCount(el){
+    const raw = el.dataset.target;
+    const target = parseFloat(raw);
+    const prefix = el.textContent.includes('$') ? '$' : '';
+    const suffix = raw.includes('.') ? 'k' : el.textContent.includes('k') ? 'k' : '';
+    let cur = 0; const step = target/50;
+    const iv = setInterval(()=>{
+      cur = Math.min(cur+step,target);
+      el.textContent = prefix + Math.floor(cur) + suffix;
+      if(cur>=target)clearInterval(iv);
+    },22);
+  }
+
+  // Filter
+  function filterCards(type, btn) {
+    document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    // Featured card
+    const feat = document.querySelector('.case-featured');
+    if(type==='all'||type==='dental') feat.style.display='';
+    else feat.style.display='none';
+    // Regular cards
+    document.querySelectorAll('.case-card').forEach(card=>{
+      const ct = card.dataset.type;
+      card.style.display = (type==='all'||ct===type) ? '' : 'none';
+    });
+  }
+
+  function goScan(){
+    const v = document.getElementById('ctaInput').value.trim();
+    window.location.href = 'ai-report.html' + (v?'?q='+encodeURIComponent(v):'');
+  }
+
+  window.addEventListener('scroll',()=>{
+    document.querySelector('nav').style.boxShadow = window.scrollY>20?'0 4px 24px rgba(91,108,44,0.1)':'';
+  });
+</script>
+</body>
+</html>

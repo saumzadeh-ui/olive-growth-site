@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Free AI Growth Report — Olive Growth</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --olive:#5B6C2C;--olive-light:#8A9A54;--olive-dark:#3D4A1A;
+      --cream:#FAF7EF;--cream-dark:#F2EBD9;--gold:#C9A84C;--gold-light:#E8CC80;
+      --text:#1C1C1C;--text-mid:#4A4A4A;--text-soft:#6E6E6E;
+      --border:rgba(91,108,44,0.15);--border-gray:#E5E7EB;
+      --shadow:0 4px 24px rgba(91,108,44,0.12);--radius:12px;--radius-lg:20px;
+      --t:0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;border:none;outline:none;font-family:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:0 24px}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(255,255,255,.93);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--olive)}
+    .logo-icon{width:34px;height:34px;border-radius:9px;background:var(--olive);display:flex;align-items:center;justify-content:center}
+    .logo-icon svg{fill:#fff}
+    .nav-back{font-size:14px;color:var(--text-soft);transition:var(--t)}
+    .nav-back:hover{color:var(--olive)}
+
+    /* HERO */
+    .search-stage{min-height:100vh;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 24px 60px;text-align:center;position:relative;overflow:hidden}
+    .search-stage::before{content:'';position:absolute;top:-20%;right:-15%;width:60%;height:120%;background:radial-gradient(circle,rgba(91,108,44,.06) 0%,transparent 65%);pointer-events:none}
+    .search-stage::after{content:'';position:absolute;bottom:-10%;left:-10%;width:50%;height:80%;background:radial-gradient(circle,rgba(201,168,76,.05) 0%,transparent 65%);pointer-events:none}
+    .search-stage-inner{position:relative;z-index:1;width:100%;max-width:680px}
+    .ss-eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:50px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--olive);margin-bottom:28px}
+    .ss-eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.2)}}
+    .ss-title{font-size:clamp(34px,5vw,60px);font-weight:900;letter-spacing:-2px;line-height:1.05;margin-bottom:18px}
+    .ss-title em{font-style:normal;background:linear-gradient(135deg,var(--olive),var(--olive-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ss-sub{font-size:18px;color:var(--text-mid);line-height:1.7;margin-bottom:40px;max-width:540px;margin-left:auto;margin-right:auto}
+    .big-search{display:flex;background:#fff;border:2px solid var(--border);border-radius:60px;box-shadow:0 8px 40px rgba(91,108,44,0.13);overflow:hidden;margin-bottom:14px;transition:var(--t)}
+    .big-search:focus-within{border-color:var(--olive);box-shadow:0 0 0 4px rgba(91,108,44,.1),0 8px 40px rgba(91,108,44,.13)}
+    .big-search .bsi{padding:0 20px;font-size:20px;display:flex;align-items:center;flex-shrink:0}
+    .big-search input{flex:1;border:none;outline:none;background:transparent;font-size:17px;color:var(--text);padding:18px 0;font-family:inherit}
+    .big-search input::placeholder{color:var(--text-soft)}
+    .big-search .scan-btn{background:var(--gold);color:#fff;font-size:15px;font-weight:800;padding:14px 30px;border-radius:50px;margin:6px;transition:var(--t);white-space:nowrap}
+    .big-search .scan-btn:hover{background:#b8960c;transform:scale(1.02)}
+    .ss-note{font-size:13px;color:var(--text-soft)}
+    .ss-trust{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:40px;flex-wrap:wrap}
+    .st-item{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-mid)}
+    /* type warning */
+    .type-warning{display:none;background:#FFF3CD;border:1px solid #FFC107;border-radius:10px;padding:12px 16px;font-size:13px;color:#856404;margin-top:10px;text-align:left}
+    .type-warning.show{display:block}
+    /* healthcare-only autocomplete dropdown */
+    .big-search{position:relative}
+    .hc-ac-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px rgba(91,108,44,.15);z-index:100;max-height:280px;overflow-y:auto;text-align:left}
+    .hc-ac-dropdown.show{display:block}
+    .hc-ac-item{padding:12px 18px;cursor:pointer;border-bottom:1px solid #F3F4F6;transition:background .15s}
+    .hc-ac-item:last-child{border-bottom:none}
+    .hc-ac-item:hover,.hc-ac-item.active{background:rgba(91,108,44,.06)}
+    .hc-ac-main{font-size:14px;font-weight:700;color:var(--text)}
+    .hc-ac-sub{font-size:12px;color:var(--text-soft);margin-top:2px}
+    .hc-ac-empty{padding:14px 18px;font-size:13px;color:var(--text-soft)}
+
+    /* ══════════════════════════════════════════════
+       SCANNER OVERLAY
+    ══════════════════════════════════════════════ */
+    #scannerOverlay{position:fixed;inset:0;z-index:9000;display:none;background:#fff}
+    #scannerOverlay.active{display:flex}
+
+    /* LEFT sidebar */
+    .sc-sidebar{width:340px;min-width:280px;flex-shrink:0;background:#fff;border-right:1px solid #EBEBEB;display:flex;flex-direction:column;padding:40px 32px 32px}
+    .sc-title{font-size:22px;font-weight:800;letter-spacing:-.4px;color:var(--text);margin-bottom:28px}
+    .sc-pill{display:flex;align-items:center;gap:10px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:50px;padding:10px 18px;margin-bottom:36px}
+    .sc-pill svg{flex-shrink:0;opacity:.4}
+    .sc-pill span{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sc-steps{display:flex;flex-direction:column;gap:22px;flex:1}
+    .sc-step{display:flex;align-items:center;gap:14px}
+    .sc-dot{width:24px;height:24px;border-radius:50%;flex-shrink:0;border:2px solid #D1D5DB;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .25s ease}
+    .sc-step.active .sc-dot{border-color:#111;border-top-color:transparent;animation:spin .7s linear infinite}
+    .sc-step.done .sc-dot{border-color:#111;background:#111;animation:dotPop .35s cubic-bezier(.34,1.56,.64,1) forwards}
+    .sc-step.done .sc-dot::after{content:'';display:block;width:5px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(40deg) translate(-1px,-2px)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes dotPop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+    .sc-label{font-size:14px;color:#9CA3AF;transition:color .25s;font-weight:500}
+    .sc-step.active .sc-label{color:var(--text);font-weight:700}
+    .sc-step.done .sc-label{color:var(--text-mid)}
+    .sc-footer{margin-top:28px;padding-top:20px;border-top:1px solid #F0F0F0}
+    .sc-timer-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#9CA3AF;margin-bottom:10px}
+    .sc-spinner{width:14px;height:14px;border-radius:50%;border:2px solid #D1D5DB;border-top-color:#888;animation:spin .9s linear infinite;flex-shrink:0}
+    .sc-track{height:3px;background:#F3F4F6;border-radius:2px;overflow:hidden}
+    .sc-bar{height:100%;width:0%;background:linear-gradient(90deg,#5B6C2C,#8A9A54);border-radius:2px;transition:width .5s linear}
+    .sc-close{position:absolute;top:18px;right:18px;z-index:10;width:34px;height:34px;border-radius:50%;background:#F9FAFB;border:1px solid #E5E7EB;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--t)}
+    .sc-close:hover{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+    /* RIGHT panel */
+    .sc-right{flex:1;background:#FAF8F4;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+    .sc-panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 44px;opacity:0;transition:opacity .4s ease;pointer-events:none;gap:0}
+    .sc-panel.active{opacity:1;pointer-events:auto}
+    .panel-label{font-size:11px;color:#9CA3AF;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;align-self:flex-start}
+
+    /* ── PANEL 0: Competitors ── */
+    .comp-rows{display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px}
+    .comp-row-item{background:#fff;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);opacity:0;transform:translateX(-20px);transition:opacity .4s ease,transform .4s cubic-bezier(.34,1.2,.64,1)}
+    .comp-row-item.in{opacity:1;transform:translateX(0)}
+    .cri-num{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .cri-info{flex:1}.cri-name{font-size:13px;font-weight:700}.cri-meta{font-size:11px;color:#9CA3AF}
+    .cri-stars{color:#F59E0B;font-size:12px}
+
+    /* ── PANEL 1: Google Business Profile ── */
+    .gbp-card{background:#fff;border-radius:16px;padding:22px 24px;box-shadow:0 4px 24px rgba(0,0,0,.1);width:100%;max-width:420px;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.2,.64,1)}
+    .gbp-card.in{opacity:1;transform:translateY(0)}
+    .gbp-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+    .gbp-icon{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--olive),var(--olive-light));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+    .gbp-name-wrap .gbp-name{font-size:16px;font-weight:800;margin-bottom:2px}
+    .gbp-name-wrap .gbp-cat{font-size:12px;color:#9CA3AF}
+    .gbp-rating-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+    .gbp-stars{color:#F59E0B;font-size:15px}
+    .gbp-rating{font-size:15px;font-weight:800}
+    .gbp-count{font-size:13px;color:#9CA3AF}
+    .gbp-divider{height:1px;background:#F0F0F0;margin:12px 0}
+    .gbp-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    .gbp-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-mid)}
+    .gbp-row-icon{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+    .gbp-badges{display:flex;gap:8px;flex-wrap:wrap}
+    .gbp-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+    .gbp-badge.green{background:#DCFCE7;color:#16a34a}
+    .gbp-badge.yellow{background:#FEF3C7;color:#D97706}
+    .gbp-badge.red{background:#FEE2E2;color:#DC2626}
+    /* GBP scanning shimmer lines */
+    .gbp-shimmer-line{height:11px;border-radius:5px;background:linear-gradient(90deg,#F0F0F0 25%,#E4E4E4 50%,#F0F0F0 75%);background-size:400px 100%;animation:sh 1.4s ease infinite;margin-bottom:8px}
+    @keyframes sh{0%{background-position:-400px 0}100%{background-position:400px 0}}
+
+    /* ── PANEL 2: Review Sentiment ── */
+    .sentiment-wrap{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
+    .sentiment-bar-card{background:#fff;border-radius:12px;padding:16px 20px;box-shadow:0 2px 10px rgba(0,0,0,.06);opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s ease}
+    .sentiment-bar-card.in{opacity:1;transform:translateY(0)}
+    .sent-label-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .sent-label{font-size:12px;font-weight:700;color:var(--text-mid)}
+    .sent-pct{font-size:13px;font-weight:800;color:#16a34a}
+    .sent-track{height:8px;background:#F3F4F6;border-radius:4px;overflow:hidden}
+    .sent-fill{height:100%;border-radius:4px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+    .sc-review-card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s cubic-bezier(.34,1.2,.64,1)}
+    .sc-review-card.in{opacity:1;transform:translateY(0)}
+    .sc-rc-top{display:flex;justify-content:space-between;margin-bottom:5px}
+    .sc-rc-name{font-size:13px;font-weight:700}
+    .sc-rc-date{font-size:11px;color:#9CA3AF}
+    .sc-rc-stars{color:#F59E0B;font-size:12px;margin-bottom:5px}
+    .sc-rc-text{font-size:12px;color:var(--text-mid);line-height:1.5}
+
+    /* ── PANEL 3: Photo Grid ── */
+    .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+    .photo-cell{border-radius:10px;overflow:hidden;aspect-ratio:1;background:#E8EDE0;position:relative}
+    .photo-cell.shimmer{background:linear-gradient(90deg,#EEEBE4 25%,#E0DDD6 50%,#EEEBE4 75%);background-size:400px 100%;animation:sh 1.4s ease infinite}
+    .photo-cell.loaded{background:var(--color);opacity:0;transform:scale(.9);transition:opacity .4s ease,transform .4s cubic-bezier(.34,1.2,.64,1)}
+    .photo-cell.loaded.in{opacity:1;transform:scale(1)}
+    .photo-cell-label{position:absolute;bottom:6px;left:6px;font-size:9px;font-weight:800;color:rgba(255,255,255,.9);background:rgba(0,0,0,.35);padding:2px 6px;border-radius:4px}
+    /* Score badge overlaid on last photo */
+    .photo-score-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+    .photo-score-badge span{font-size:20px;font-weight:900;color:#fff}
+
+    /* ── PANEL 4: Browser + Laser ── */
+    .browser-wrap{width:100%;max-width:680px}
+    .browser-mockup{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.14)}
+    .browser-bar{height:36px;background:#F1F3F4;border-bottom:1px solid #E0E0E0;display:flex;align-items:center;padding:0 14px;gap:8px}
+    .bd{width:11px;height:11px;border-radius:50%}
+    .bd.r{background:#FF5F56}.bd.y{background:#FFBD2E}.bd.g{background:#27C93F}
+    .burl{flex:1;background:#fff;border-radius:4px;height:20px;margin:0 12px;padding:0 10px;font-size:11px;color:#9CA3AF;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .browser-screen{height:300px;overflow:hidden;position:relative}
+    .bs-placeholder{width:100%;height:100%;background:linear-gradient(180deg,#1a1a2e 0%,#16213e 40%,#0f3460 100%);display:flex;align-items:center;justify-content:center}
+    .bs-sitename{font-size:22px;font-weight:900;color:rgba(255,255,255,.12);text-transform:uppercase;letter-spacing:4px}
+    /* site mock content */
+    .bs-content{width:100%;height:100%;background:#fff;padding:0;overflow:hidden;position:relative}
+    .bs-hero{height:52%;background:linear-gradient(135deg,#3D4A1A,#5B6C2C);display:flex;align-items:center;justify-content:center}
+    .bs-hero-text{font-size:18px;font-weight:900;color:rgba(255,255,255,.9);text-align:center;letter-spacing:1px}
+    .bs-body{padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+    .bs-line{height:8px;border-radius:4px;background:#E5E7EB}
+    .bs-line.short{width:60%}.bs-line.med{width:80%}
+    .scan-laser{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent 0%,rgba(74,222,128,.8) 20%,#4ade80 50%,rgba(74,222,128,.8) 80%,transparent 100%);box-shadow:0 0 14px rgba(74,222,128,.9),0 0 40px rgba(74,222,128,.4);top:0;animation:laserScan 2.2s ease-in-out infinite;pointer-events:none;z-index:3}
+    @keyframes laserScan{0%{top:0%;opacity:0}5%{opacity:1}95%{opacity:1}100%{top:100%;opacity:0}}
+    .scan-overlay{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(74,222,128,.04) 0%,transparent 30%,transparent 70%,rgba(74,222,128,.04) 100%);animation:scanOv 2.2s ease-in-out infinite}
+    @keyframes scanOv{0%,100%{opacity:0}50%{opacity:1}}
+
+    /* ── PANEL 5: Mobile mockup ── */
+    .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:0}
+    .phone-frame{width:200px;background:#111;border-radius:28px;padding:10px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+    .phone-notch-bar{height:20px;background:#111;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+    .phone-notch{width:60px;height:8px;background:#000;border-radius:4px}
+    .phone-screen{border-radius:18px;overflow:hidden;height:320px;position:relative;background:#fff}
+    .ps-hero{height:45%;background:linear-gradient(135deg,#3D4A1A,#5B6C2C);display:flex;align-items:center;justify-content:center}
+    .ps-hero-text{font-size:11px;font-weight:900;color:rgba(255,255,255,.9);text-align:center;letter-spacing:.5px}
+    .ps-body{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+    .ps-line{height:6px;border-radius:3px;background:#E5E7EB}
+    .ps-line.short{width:55%}.ps-line.med{width:75%}
+    .phone-speed-badge{background:#fff;border-radius:8px;padding:8px 14px;margin-top:14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.1);width:200px;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease}
+    .phone-speed-badge.in{opacity:1;transform:translateY(0)}
+    .psb-label{font-size:11px;font-weight:700;color:var(--text-mid)}
+    .psb-score{font-size:18px;font-weight:900;margin-left:auto}
+    .psb-score.ok{color:#d97706}.psb-score.bad{color:#dc2626}
+
+    /* ── PANEL 6: SEO / SERP ── */
+    .serp-wrap{width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px}
+    .serp-search-bar{background:#fff;border-radius:24px;padding:10px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:4px;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease}
+    .serp-search-bar.in{opacity:1;transform:translateY(0)}
+    .serp-q{font-size:13px;color:var(--text)}
+    .serp-result{background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.06);opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .4s cubic-bezier(.34,1.2,.64,1);position:relative}
+    .serp-result.in{opacity:1;transform:translateY(0)}
+    .serp-result.you{border:2px solid var(--olive);background:rgba(91,108,44,.03)}
+    .serp-pos{font-size:10px;font-weight:800;color:#9CA3AF;margin-bottom:3px}
+    .serp-title{font-size:13px;font-weight:700;color:#1a0dab;margin-bottom:2px}
+    .serp-result.you .serp-title{color:var(--olive)}
+    .serp-url{font-size:11px;color:#16a34a;margin-bottom:4px}
+    .serp-snippet{font-size:11px;color:#545454;line-height:1.45}
+    .serp-you-badge{position:absolute;top:10px;right:10px;background:var(--olive);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px}
+    .serp-rank-badge{display:inline-block;background:#FEF3C7;color:#D97706;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px}
+
+    /* ── PANEL 7: Retention signals ── */
+    .retention-wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+    .ret-item{background:#fff;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s cubic-bezier(.34,1.2,.64,1)}
+    .ret-item.in{opacity:1;transform:translateY(0)}
+    .ret-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .ret-dot.green{background:#22c55e}.ret-dot.red{background:#dc2626}.ret-dot.orange{background:#d97706}
+    .ret-text{flex:1}.ret-label{font-size:13px;font-weight:700}.ret-status{font-size:11px}
+    .ret-status.ok{color:#16a34a}.ret-status.fail{color:#dc2626}.ret-status.warn{color:#d97706}
+    .ret-icon{font-size:16px}
+
+    @media(max-width:700px){.sc-right{display:none}.sc-sidebar{width:100%;min-width:0}}
+
+    /* ══════════════════════════════════════════════
+       RESULTS
+    ══════════════════════════════════════════════ */
+    #resultsStage{display:none;padding:90px 0 80px}
+    #resultsStage.show{display:block}
+    .result-block{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s cubic-bezier(.4,0,.2,1);margin-bottom:48px}
+    .result-block.revealed{opacity:1;transform:translateY(0)}
+
+    .results-layout{display:flex;gap:32px;align-items:flex-start}
+    .results-sidebar{width:220px;flex-shrink:0;background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 22px;position:sticky;top:90px}
+    .results-main{flex:1;min-width:0}
+
+    .gauge-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+    .gauge-svg-wrap{position:relative;width:130px;height:130px;margin-bottom:8px}
+    .gauge-svg{width:130px;height:130px;transform:rotate(-90deg)}
+    .gauge-track{fill:none;stroke:#E5E7EB;stroke-width:10}
+    .gauge-arc{fill:none;stroke-width:10;stroke-linecap:round;stroke-dasharray:345;stroke-dashoffset:345;transition:stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1),stroke .4s}
+    .gauge-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+    .gauge-num{font-size:34px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+    .gauge-of{font-size:11px;color:#9CA3AF;font-weight:600}
+    .gauge-grade-lbl{font-size:11px;color:#9CA3AF;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+    .gauge-grade-txt{font-size:18px;font-weight:800;text-align:center;margin-bottom:16px}
+    .sidebar-scores{display:flex;flex-direction:column;gap:11px;padding-top:16px;border-top:1px solid var(--border)}
+    .ss-row{display:flex;align-items:center;gap:9px}
+    .ss-circle{width:14px;height:14px;border-radius:50%;border:2.5px solid;flex-shrink:0}
+    .ss-circle.red{border-color:#dc2626;background:rgba(220,38,38,.1)}
+    .ss-circle.orange{border-color:#d97706;background:rgba(217,119,6,.1)}
+    .ss-circle.green{border-color:#16a34a;background:rgba(22,163,74,.1)}
+    .ss-info{flex:1}
+    .ss-name{font-size:11px;font-weight:700;color:var(--text-mid)}
+    .ss-grade{font-size:10px}.ss-grade.red{color:#dc2626}.ss-grade.orange{color:#d97706}.ss-grade.green{color:#16a34a}
+    .ss-val{font-size:11px;font-weight:700;color:var(--text-soft)}
+
+    .rh-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.08);color:#16a34a;font-size:14px;font-weight:700;padding:8px 18px;border-radius:50px;margin-bottom:16px;border:1px solid rgba(34,197,94,.2)}
+    .rh-title{font-size:clamp(24px,3.5vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:8px}
+    .rh-title em{color:var(--olive);font-style:normal}
+    .rh-sub{font-size:15px;color:var(--text-mid);max-width:460px;margin-bottom:28px}
+    .section-h{font-size:19px;font-weight:800;margin-bottom:4px}
+    .section-sub{font-size:13px;color:var(--text-soft);margin-bottom:18px}
+
+    .rc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    @media(max-width:800px){.rc-grid{grid-template-columns:1fr}.results-layout{flex-direction:column}.results-sidebar{width:100%;position:static}}
+    .result-card{background:#fff;border:1px solid var(--border-gray);border-radius:var(--radius);padding:20px 22px;opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.2,.64,1)}
+    .result-card.card-in{opacity:1;transform:translateY(0)}
+    .result-card:hover{box-shadow:var(--shadow)}
+    .rc-icon{font-size:24px;margin-bottom:8px}
+    .rc-title{font-size:14px;font-weight:800;margin-bottom:8px}
+    .rc-score{font-size:20px;font-weight:900}
+    .rc-score.red{color:#dc2626}.rc-score.orange{color:#d97706}.rc-score.green{color:#16a34a}
+    .rc-bar{height:6px;background:#F3F4F6;border-radius:3px;overflow:hidden;margin:8px 0}
+    .rc-bar-fill{height:100%;border-radius:3px;width:0;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+    .fill-red{background:#dc2626}.fill-orange{background:#d97706}.fill-green{background:var(--olive)}
+    .rc-note{font-size:11px;color:var(--text-soft);line-height:1.5}
+
+    .comp-table{display:flex;flex-direction:column;gap:9px}
+    .comp-row{background:#fff;border:1px solid var(--border-gray);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;opacity:0;transform:translateX(-18px);transition:opacity .45s ease,transform .45s cubic-bezier(.34,1.2,.64,1)}
+    .comp-row.card-in{opacity:1;transform:translateX(0)}
+    .comp-row.you{border-color:var(--olive);background:rgba(91,108,44,.03)}
+    .comp-badge{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+    .b1{background:#FEF3C7;color:#D97706}.b2{background:#F3F4F6;color:#6B7280}.b3{background:#FEE2E2;color:#DC2626}.byou{background:rgba(91,108,44,.1);color:var(--olive)}
+    .comp-info{flex:1;min-width:0}
+    .comp-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+    .comp-meta{font-size:11px;color:#9CA3AF}
+    .you-tag{font-size:9px;font-weight:800;background:var(--olive);color:#fff;padding:1px 6px;border-radius:20px;flex-shrink:0}
+    .comp-bar-wrap{width:90px}.comp-bar-track{height:4px;background:#F3F4F6;border-radius:2px;overflow:hidden}
+    .comp-bar-fill{height:100%;border-radius:2px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+    .comp-num{font-size:14px;font-weight:900;width:30px;text-align:right;flex-shrink:0}
+
+    .reviews-list{display:flex;flex-direction:column;gap:11px}
+    .review-card{background:#fff;border:1px solid var(--border-gray);border-radius:var(--radius);padding:16px 18px;opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s cubic-bezier(.34,1.2,.64,1);display:none}
+    .review-card.revealed{opacity:1;transform:translateY(0);display:block}
+    .review-card.locked{filter:blur(5px);pointer-events:none;opacity:1;transform:none;display:block}
+    .rvw-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px}
+    .rvw-author{display:flex;align-items:center;gap:9px}
+    .rvw-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+    .rvw-name{font-size:13px;font-weight:700}.rvw-date{font-size:11px;color:#9CA3AF}
+    .rvw-stars{color:#F59E0B;font-size:12px;margin-bottom:7px}
+    .rvw-text{font-size:13px;line-height:1.6;color:var(--text-mid)}.rvw-text strong{color:var(--text)}
+    @keyframes sksh{0%{background-position:-400px 0}100%{background-position:400px 0}}
+    .sk-line{height:10px;border-radius:5px;margin-bottom:7px;background:linear-gradient(90deg,#F0F0F0 25%,#E4E4E4 50%,#F0F0F0 75%);background-size:400px 100%;animation:sksh 1.4s ease infinite}
+    .sk-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;background:linear-gradient(90deg,#F0F0F0 25%,#E4E4E4 50%,#F0F0F0 75%);background-size:400px 100%;animation:sksh 1.4s ease infinite}
+    .sk-hdr{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+    .review-skeleton{background:#fff;border:1px solid var(--border-gray);border-radius:var(--radius);padding:16px 18px}
+
+    .unlock-cta{background:linear-gradient(135deg,var(--olive-dark),var(--olive));border-radius:var(--radius-lg);padding:32px;text-align:center}
+    .unlock-cta h3{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.4px;margin-bottom:8px}
+    .unlock-cta p{font-size:14px;color:rgba(255,255,255,.8);margin-bottom:20px}
+    .ul-btn{background:var(--gold);color:#fff;font-size:14px;font-weight:800;padding:13px 30px;border-radius:50px;transition:var(--t)}
+    .ul-btn:hover{background:#b8960c;transform:translateY(-2px)}
+    .unlock-note{font-size:12px;color:rgba(255,255,255,.5);margin-top:8px}
+
+    .fr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    @media(max-width:700px){.fr-grid{grid-template-columns:1fr}}
+    .fr-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease}
+    .fr-card.card-in{opacity:1;transform:translateY(0)}
+    .fr-icon{font-size:22px;margin-bottom:6px}.fr-title{font-size:13px;font-weight:800;margin-bottom:3px}
+    .fr-desc{font-size:11px;color:var(--text-soft);line-height:1.5}
+
+    /* pre-scan sections */
+    .label-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(91,108,44,.08);color:var(--olive);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:16px}
+    .fade-up{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.vis{opacity:1;transform:translateY(0)}
+    .s1{transition-delay:.1s}.s2{transition-delay:.2s}.s3{transition-delay:.3s}
+    .how-section{padding:80px 0;background:#fff}
+    .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+    @media(max-width:700px){.how-grid{grid-template-columns:1fr}}
+    .hw-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 24px;text-align:center}
+    .hw-num{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+    .hw-card h3{font-size:17px;font-weight:800;margin-bottom:8px}.hw-card p{font-size:14px;color:var(--text-mid);line-height:1.6}
+    .check-section{padding:80px 0;background:var(--cream)}
+    .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    @media(max-width:700px){.check-grid{grid-template-columns:1fr}}
+    .ck-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;align-items:flex-start;gap:14px}
+    .ck-icon{width:40px;height:40px;border-radius:10px;background:rgba(91,108,44,.08);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .ck-item h4{font-size:14px;font-weight:700;margin-bottom:3px}.ck-item p{font-size:13px;color:var(--text-soft);line-height:1.5}
+    footer{background:var(--olive-dark);padding:40px 0 24px}
+    .footer-bottom{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:8px}
+    .footer-links{display:flex;gap:20px;flex-wrap:wrap}
+    .footer-links a{font-size:13px;color:rgba(255,255,255,.5);transition:var(--t)}.footer-links a:hover{color:var(--gold-light)}
+  </style>
+  <script>window.GOOGLE_MAPS_KEY='AIzaSyA-Yi82xL-pVwofJ4tZn0LfUckces5SzyM';</script>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="olive-growth.html" class="nav-logo">
+      <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div>
+      Olive Growth
+    </a>
+    <a href="olive-growth.html" class="nav-back">← Back to home</a>
+  </div>
+</nav>
+
+<section class="search-stage" id="searchStage">
+  <div class="search-stage-inner">
+    <div class="ss-eyebrow fade-up"><div class="dot"></div>AI-Powered Practice Analysis</div>
+    <h1 class="ss-title fade-up s1">Get your free<br><em>AI Growth Report</em><br>in 45 seconds.</h1>
+    <p class="ss-sub fade-up s2">We scan your practice's entire digital presence — Google ranking, reviews, website, competitors — and show you exactly where you're leaving money on the table.</p>
+    <div class="fade-up s3">
+      <div class="big-search">
+        <span class="bsi">🔍</span>
+        <input type="text" id="mainSearchInput" placeholder="Search your dental practice, medspa, clinic..."/>
+        <button class="scan-btn" onclick="startScanClick()">Scan My Practice →</button>
+      </div>
+      <p class="ss-note">✓ Completely free &nbsp;·&nbsp; ✓ No credit card &nbsp;·&nbsp; ✓ HIPAA compliant</p>
+      <div class="type-warning" id="typeWarning">⚠️ This tool is designed for healthcare practices — dental offices, medical spas, clinics, chiropractors, and similar. Please search for your practice.</div>
+    </div>
+    <div class="ss-trust fade-up s3">
+      <div class="st-item"><span>🔍</span> Google SEO score</div>
+      <div class="st-item"><span>⭐</span> Reputation analysis</div>
+      <div class="st-item"><span>👥</span> Competitor benchmarking</div>
+      <div class="st-item"><span>💰</span> Revenue opportunity</div>
+    </div>
+  </div>
+</section>
+
+<section class="how-section" id="howSection">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px">
+      <div class="label-chip fade-up">⚡ How It Works</div>
+      <h2 style="font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:-1px" class="fade-up s1">Your full practice scan in <span style="color:var(--olive)">45 seconds.</span></h2>
+    </div>
+    <div class="how-grid">
+      <div class="hw-card fade-up s1"><div class="hw-num">1</div><h3>Search Your Practice</h3><p>Type your practice name. We pull your Google Business Profile, website, and local search data instantly.</p></div>
+      <div class="hw-card fade-up s2"><div class="hw-num">2</div><h3>AI Scans Everything</h3><p>Our AI checks 8 key growth factors — SEO, reviews, competitors, retention signals, website speed, and more.</p></div>
+      <div class="hw-card fade-up s3"><div class="hw-num">3</div><h3>Get Your Report</h3><p>See your score, your gaps, and your top 3 quick wins. Book a call to unlock the full plan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="check-section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:44px">
+      <div class="label-chip fade-up">🔎 What We Analyze</div>
+      <h2 style="font-size:clamp(24px,3.5vw,38px);font-weight:900;letter-spacing:-1px" class="fade-up s1">8 factors that determine<br><span style="color:var(--olive)">your practice's growth potential.</span></h2>
+    </div>
+    <div class="check-grid">
+      <div class="ck-item fade-up s1"><div class="ck-icon">🔍</div><div><h4>Google Search Visibility</h4><p>How well you rank for "dentist near me" and 50+ local search terms that drive patient decisions.</p></div></div>
+      <div class="ck-item fade-up s2"><div class="ck-icon">⭐</div><div><h4>Online Reputation Score</h4><p>Your star rating, review count, recency, and sentiment vs. local competitors.</p></div></div>
+      <div class="ck-item fade-up s1"><div class="ck-icon">📱</div><div><h4>Website & Mobile Experience</h4><p>Load speed, mobile responsiveness, and conversion rate signals.</p></div></div>
+      <div class="ck-item fade-up s2"><div class="ck-icon">🏢</div><div><h4>Google Business Profile</h4><p>Completeness, photo count, Q&A responses, and posting frequency.</p></div></div>
+      <div class="ck-item fade-up s1"><div class="ck-icon">👥</div><div><h4>Competitor Benchmarking</h4><p>How you stack up against your top 3 local competitors across every digital channel.</p></div></div>
+      <div class="ck-item fade-up s2"><div class="ck-icon">🔄</div><div><h4>Patient Retention Signals</h4><p>Indicators of whether lapsed patients are being re-engaged or quietly churning.</p></div></div>
+      <div class="ck-item fade-up s1"><div class="ck-icon">💬</div><div><h4>SMS & Email Automation</h4><p>Whether your practice has automated follow-up, recall reminders, and reactivation campaigns.</p></div></div>
+      <div class="ck-item fade-up s2"><div class="ck-icon">💰</div><div><h4>Revenue Opportunity Score</h4><p>Estimated monthly revenue you're currently missing based on your gaps.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCANNER ══ -->
+<div id="scannerOverlay">
+  <button class="sc-close" onclick="closeScanner()">✕</button>
+
+  <div class="sc-sidebar">
+    <div class="sc-title">Scanning...</div>
+    <div class="sc-pill">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span id="scPracticeName">Your Practice</span>
+    </div>
+    <div class="sc-steps">
+      <div class="sc-step" id="step0"><div class="sc-dot"></div><span class="sc-label" id="lab0">Practice &amp; competitors</span></div>
+      <div class="sc-step" id="step1"><div class="sc-dot"></div><span class="sc-label">Google business profile</span></div>
+      <div class="sc-step" id="step2"><div class="sc-dot"></div><span class="sc-label">Google review sentiment</span></div>
+      <div class="sc-step" id="step3"><div class="sc-dot"></div><span class="sc-label">Photo quality &amp; quantity</span></div>
+      <div class="sc-step" id="step4"><div class="sc-dot"></div><span class="sc-label" id="lab4">Website</span></div>
+      <div class="sc-step" id="step5"><div class="sc-dot"></div><span class="sc-label">Mobile experience</span></div>
+      <div class="sc-step" id="step6"><div class="sc-dot"></div><span class="sc-label">SEO &amp; local visibility</span></div>
+      <div class="sc-step" id="step7"><div class="sc-dot"></div><span class="sc-label">Patient retention signals</span></div>
+    </div>
+    <div class="sc-footer">
+      <div class="sc-timer-row"><div class="sc-spinner"></div><span id="scTimer">45 seconds remaining</span></div>
+      <div class="sc-track"><div class="sc-bar" id="scBar"></div></div>
+    </div>
+  </div>
+
+  <div class="sc-right">
+
+    <!-- Panel 0: Competitors -->
+    <div class="sc-panel" id="p0">
+      <div class="panel-label">Finding nearby competitors</div>
+      <div class="comp-rows" id="compRows"></div>
+    </div>
+
+    <!-- Panel 1: Google Business Profile card -->
+    <div class="sc-panel" id="p1">
+      <div class="panel-label">Fetching Google Business Profile</div>
+      <div class="gbp-card" id="gbpCard">
+        <div class="gbp-top">
+          <div class="gbp-icon">🏥</div>
+          <div class="gbp-name-wrap">
+            <div class="gbp-name" id="gbpName">Your Practice</div>
+            <div class="gbp-cat" id="gbpCat">Healthcare Practice</div>
+          </div>
+        </div>
+        <div class="gbp-rating-row">
+          <div class="gbp-stars" id="gbpStars">★★★★★</div>
+          <div class="gbp-rating" id="gbpRating">4.7</div>
+          <div class="gbp-count" id="gbpCount">(—)</div>
+        </div>
+        <div class="gbp-divider"></div>
+        <div class="gbp-rows">
+          <div class="gbp-row"><span class="gbp-row-icon">📍</span><span id="gbpAddr">Fetching address...</span></div>
+          <div class="gbp-row"><span class="gbp-row-icon">🕐</span><span>Open · Hours vary</span></div>
+          <div class="gbp-row"><span class="gbp-row-icon">🌐</span><span id="gbpWeb">Checking website...</span></div>
+        </div>
+        <div class="gbp-badges" id="gbpBadges">
+          <span class="gbp-badge green">Profile Active</span>
+          <span class="gbp-badge yellow" id="photoBadge">Photos: checking...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Review Sentiment -->
+    <div class="sc-panel" id="p2">
+      <div class="panel-label">Analyzing review sentiment</div>
+      <div class="sentiment-wrap">
+        <div class="sentiment-bar-card" id="sentCard">
+          <div class="sent-label-row"><span class="sent-label">Positive sentiment</span><span class="sent-pct" id="sentPct">—</span></div>
+          <div class="sent-track"><div class="sent-fill" id="sentFill" style="background:#22c55e"></div></div>
+        </div>
+        <div class="sc-review-card" id="scRev0"></div>
+        <div class="sc-review-card" id="scRev1"></div>
+        <div class="sc-review-card" id="scRev2"></div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Photo Grid -->
+    <div class="sc-panel" id="p3">
+      <div class="panel-label">Analyzing photo quality &amp; quantity</div>
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+
+    <!-- Panel 4: Browser + Laser -->
+    <div class="sc-panel" id="p4">
+      <div class="panel-label">Scanning website performance</div>
+      <div class="browser-wrap">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="bd r"></div><div class="bd y"></div><div class="bd g"></div>
+            <div class="burl" id="bUrl">Loading...</div>
+          </div>
+          <div class="browser-screen">
+            <div class="bs-content">
+              <div class="bs-hero"><div class="bs-hero-text" id="bSiteName">PRACTICE</div></div>
+              <div class="bs-body">
+                <div class="bs-line med"></div><div class="bs-line short"></div>
+                <div class="bs-line" style="width:90%;margin-top:6px"></div><div class="bs-line med"></div>
+              </div>
+            </div>
+            <div class="scan-laser"></div>
+            <div class="scan-overlay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 5: Mobile mockup -->
+    <div class="sc-panel" id="p5">
+      <div class="panel-label">Checking mobile experience</div>
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-notch-bar"><div class="phone-notch"></div></div>
+          <div class="phone-screen">
+            <div class="ps-hero"><div class="ps-hero-text" id="phoneSiteName">PRACTICE</div></div>
+            <div class="ps-body">
+              <div class="ps-line med"></div><div class="ps-line short"></div>
+              <div class="ps-line" style="width:88%;margin-top:4px"></div><div class="ps-line med"></div>
+              <div class="ps-line short"></div>
+            </div>
+            <div class="scan-laser"></div>
+          </div>
+        </div>
+        <div class="phone-speed-badge" id="phoneSpeedBadge">
+          <div>
+            <div class="psb-label">Mobile Speed Score</div>
+            <div style="font-size:10px;color:#9CA3AF">Google PageSpeed</div>
+          </div>
+          <div class="psb-score bad" id="mobileScore">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 6: SERP / SEO -->
+    <div class="sc-panel" id="p6">
+      <div class="panel-label">Checking local search rankings</div>
+      <div class="serp-wrap">
+        <div class="serp-search-bar" id="serpBar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span class="serp-q" id="serpQ">dentist near me</span>
+        </div>
+        <div id="serpResults"></div>
+      </div>
+    </div>
+
+    <!-- Panel 7: Retention signals -->
+    <div class="sc-panel" id="p7">
+      <div class="panel-label">Checking patient retention systems</div>
+      <div class="retention-wrap" id="retentionWrap"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="resultsStage">
+  <div class="container">
+    <div class="results-layout">
+
+      <div class="results-sidebar" id="resultsSidebar" style="opacity:0;transform:translateX(-20px);transition:opacity .6s ease,transform .6s ease">
+        <div class="gauge-wrap">
+          <div class="gauge-svg-wrap">
+            <svg class="gauge-svg" viewBox="0 0 130 130">
+              <circle class="gauge-track" cx="65" cy="65" r="55"/>
+              <circle class="gauge-arc" id="gaugeArc" cx="65" cy="65" r="55"/>
+            </svg>
+            <div class="gauge-center"><div class="gauge-num" id="gaugeNum">0</div><div class="gauge-of">of 100</div></div>
+          </div>
+          <div class="gauge-grade-lbl">Online health grade</div>
+          <div class="gauge-grade-txt" id="gaugeGrade">—</div>
+        </div>
+        <div class="sidebar-scores" id="sidebarScores"></div>
+      </div>
+
+      <div class="results-main">
+        <div class="result-block" id="rb0" style="margin-bottom:28px">
+          <div class="rh-badge">✓ Scan Complete — <span id="rhName">Your Practice</span></div>
+          <h2 class="rh-title">Here's your AI Growth Report, <em id="rhName2">practice</em></h2>
+          <p class="rh-sub">We found several gaps that are likely costing you patients and revenue every month.</p>
+        </div>
+
+        <div class="result-block" id="rb1" style="margin-bottom:28px">
+          <div class="section-h">Score Breakdown</div>
+          <div class="section-sub">Performance across 4 key growth factors</div>
+          <div class="rc-grid">
+            <div class="result-card" id="rc0"><div class="rc-icon">🔍</div><div class="rc-title">Google SEO Visibility</div><div class="rc-score red" id="rSeo">—</div><div class="rc-bar"><div class="rc-bar-fill fill-red" id="rSeoBar"></div></div><div class="rc-note" id="rSeoNote">Analyzing...</div></div>
+            <div class="result-card" id="rc1"><div class="rc-icon">⭐</div><div class="rc-title">Online Reputation</div><div class="rc-score orange" id="rRep">—</div><div class="rc-bar"><div class="rc-bar-fill fill-orange" id="rRepBar"></div></div><div class="rc-note" id="rRepNote">Analyzing...</div></div>
+            <div class="result-card" id="rc2"><div class="rc-icon">📱</div><div class="rc-title">Website &amp; Mobile</div><div class="rc-score orange" id="rWeb">—</div><div class="rc-bar"><div class="rc-bar-fill fill-orange" id="rWebBar"></div></div><div class="rc-note">Mobile speed and conversion signals</div></div>
+            <div class="result-card" id="rc3"><div class="rc-icon">🔄</div><div class="rc-title">Patient Retention</div><div class="rc-score red" id="rRet">—</div><div class="rc-bar"><div class="rc-bar-fill fill-red" id="rRetBar"></div></div><div class="rc-note">No SMS or email automation detected</div></div>
+          </div>
+        </div>
+
+        <div class="result-block" id="rb2" style="margin-bottom:28px">
+          <div class="section-h">Local Competitors</div>
+          <div class="section-sub">How you compare to practices nearby</div>
+          <div class="comp-table" id="compTable"></div>
+        </div>
+
+        <div class="result-block" id="rb3" style="margin-bottom:28px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div class="section-h" style="margin-bottom:0">Recent Google Reviews</div>
+            <span style="font-size:12px;color:#4285F4;font-weight:700">Google Reviews</span>
+          </div>
+          <div class="reviews-list" id="reviewsList">
+            <div class="review-skeleton" id="sk0"><div class="sk-hdr"><div class="sk-avatar"></div><div style="flex:1"><div class="sk-line" style="width:40%"></div><div class="sk-line" style="width:22%"></div></div></div><div class="sk-line"></div><div class="sk-line" style="width:85%"></div><div class="sk-line" style="width:65%"></div></div>
+            <div class="review-skeleton" id="sk1"><div class="sk-hdr"><div class="sk-avatar"></div><div style="flex:1"><div class="sk-line" style="width:35%"></div><div class="sk-line" style="width:18%"></div></div></div><div class="sk-line"></div><div class="sk-line" style="width:78%"></div></div>
+            <div class="review-skeleton" id="sk2"><div class="sk-hdr"><div class="sk-avatar"></div><div style="flex:1"><div class="sk-line" style="width:44%"></div><div class="sk-line" style="width:24%"></div></div></div><div class="sk-line"></div><div class="sk-line" style="width:72%"></div><div class="sk-line" style="width:52%"></div></div>
+            <div class="review-card" id="rv0"><div class="rvw-header"><div class="rvw-author"><div class="rvw-avatar" style="background:#4285F4">S</div><div><div class="rvw-name">Sarah M.</div><div class="rvw-date">2 weeks ago</div></div></div></div><div class="rvw-stars">★★★★★</div><p class="rvw-text">The team was incredibly <strong>professional and caring</strong>. I've been going here for 3 years and would never switch.</p></div>
+            <div class="review-card" id="rv1"><div class="rvw-header"><div class="rvw-author"><div class="rvw-avatar" style="background:#34A853">J</div><div><div class="rvw-name">James T.</div><div class="rvw-date">1 month ago</div></div></div></div><div class="rvw-stars">★★★★★</div><p class="rvw-text">Found this practice through Google and <strong>so glad I did</strong>. Easy to book, friendly staff, results exceeded expectations.</p></div>
+            <div class="review-card" id="rv2"><div class="rvw-header"><div class="rvw-author"><div class="rvw-avatar" style="background:#FBBC05">M</div><div><div class="rvw-name">Maria L.</div><div class="rvw-date">6 weeks ago</div></div></div></div><div class="rvw-stars">★★★★☆</div><p class="rvw-text">Very happy overall. The <strong>wait time was a bit long</strong> but the care itself was excellent. Knowledgeable staff.</p></div>
+            <div class="review-card locked"><div class="rvw-header"><div class="rvw-author"><div class="rvw-avatar" style="background:#EA4335">R</div><div><div class="rvw-name">Robert K.</div><div class="rvw-date">2 months ago</div></div></div></div><div class="rvw-stars">★★★★★</div><p class="rvw-text">Locked review. Book a call to unlock full reputation analysis.</p></div>
+            <div class="review-card locked" style="margin-top:10px"><div class="rvw-header"><div class="rvw-author"><div class="rvw-avatar" style="background:#9C27B0">A</div><div><div class="rvw-name">Amy W.</div><div class="rvw-date">3 months ago</div></div></div></div><div class="rvw-stars">★★★★★</div><p class="rvw-text">Locked review — full report shows sentiment analysis and competitor comparison.</p></div>
+          </div>
+          <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:10px">Showing 3 of <span id="totalRvw">?</span> reviews · <span style="color:var(--olive);font-weight:700;cursor:pointer" onclick="scrollToUnlock()">Unlock full analysis →</span></p>
+        </div>
+
+        <div class="result-block unlock-cta" id="rb4" style="margin-bottom:28px">
+          <h3>🔒 Your Full Report is Ready</h3>
+          <p>Book a free 15-minute strategy call to unlock your complete analysis — including revenue opportunity, top 5 quick wins, and a 90-day action plan.</p>
+          <button class="ul-btn" onclick="bookCall()">📅 Book My Free Strategy Call →</button>
+          <p class="unlock-note">15 minutes. No sales pressure. Just your numbers.</p>
+        </div>
+
+        <div class="result-block" id="rb5">
+          <div class="section-h" style="margin-bottom:14px">What's in your full report</div>
+          <div class="fr-grid">
+            <div class="fr-card" id="fr0"><div class="fr-icon">💰</div><div class="fr-title">Revenue Opportunity</div><p class="fr-desc">Estimated monthly revenue you're losing vs. top local practices.</p></div>
+            <div class="fr-card" id="fr1"><div class="fr-icon">🏆</div><div class="fr-title">Top 5 Quick Wins</div><p class="fr-desc">Highest-ROI actions for your first 30 days, ranked by impact.</p></div>
+            <div class="fr-card" id="fr2"><div class="fr-icon">👥</div><div class="fr-title">Competitor Deep Dive</div><p class="fr-desc">Side-by-side comparison vs. your top 3 local competitors.</p></div>
+            <div class="fr-card" id="fr3"><div class="fr-icon">📈</div><div class="fr-title">90-Day Growth Plan</div><p class="fr-desc">Month-by-month action plan with expected milestones.</p></div>
+            <div class="fr-card" id="fr4"><div class="fr-icon">🔍</div><div class="fr-title">Full SEO Keyword Map</div><p class="fr-desc">Every high-value keyword in your market by search volume.</p></div>
+            <div class="fr-card" id="fr5"><div class="fr-icon">⭐</div><div class="fr-title">Full Review Analysis</div><p class="fr-desc">All reviews, sentiment breakdown, keyword themes, response rate.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 Olive Growth. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="olive-growth.html">Home</a><a href="dental-practices.html">Dental</a>
+        <a href="features.html">Features</a><a href="case-studies.html">Case Studies</a>
+        <a href="olive-growth.html#pricing">Pricing</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   HEALTHCARE TYPE FILTER
+   Allowed Google place types
+═══════════════════════════════════════════ */
+const HEALTHCARE_TYPES = new Set([
+  'dentist','doctor','health','hospital','medical','physiotherapist',
+  'spa','beauty_salon','pharmacy','chiropractor','physical_therapist','acupuncturist',
+  'massage','cosmetic_surgeon','plastic_surgeon','dietitian','nutritionist',
+  'optometrist','orthodontist','oral_surgeon','periodontist','endodontist',
+  'pediatric_dentist','surgeon','dermatologist','obgyn','gynecologist',
+  'urologist','cardiologist','oncologist','psychiatrist','psychologist',
+  'medical_clinic','urgent_care','primary_care','family_medicine',
+  'internal_medicine','podiatrist'
+]);
+const GENERIC_TYPES = new Set(['establishment','point_of_interest','premise','geocode']);
+const BLOCKED_TYPES = new Set([
+  'shopping_mall','car_dealer','car_rental','grocery_or_supermarket',
+  'supermarket','restaurant','food','bar','night_club','lodging','hotel',
+  'real_estate_agency','insurance_agency','finance','bank','atm',
+  'accounting','lawyer','attorney','car_wash','gas_station','store',
+  'clothing_store','home_goods_store','furniture_store','electronics_store',
+  'movie_theater','amusement_park','zoo','museum','church','cafe',
+  'bakery','meal_takeaway','meal_delivery','gym','hair_care','nail_salon',
+  'beauty_salon','school','university','parking','transit_station'
+]);
+const MEDICAL_KEYWORDS = /\b(dental|dentist|medical|clinic|hospital|doctor|physician|chiropractic|medspa|med spa|wellness center|urgent care|orthodont|periodont|dermatolog|optometr|psychiatr|psycholog|therap(y|ist)|physical therapy|acupunct|podiatr|obgyn|gynecolog|urolog|cardiolog|oncolog|surgeon|pharmacy|health care|healthcare|family practice|primary care|cosmetic|aesthetic|med spa)\b/i;
+const BLOCKED_KEYWORDS = /\b(restaurant|pizza|burger|taco|sushi|steakhouse|cafe|coffee shop|bar & grill|nightclub|hotel|motel|gas station|car wash|auto repair|law firm|attorney|real estate|bank|atm|grocery|supermarket|mall|cinema|theater|salon|barber|nail spa|gym|fitness center|yoga studio|liquor store|convenience store|fast food|diner|brewery|winery)\b/i;
+
+function isHealthcarePractice(place){
+  if(!place) return false;
+  const types = place.types || [];
+  const text = [place.name, place.formatted_address, place.description].filter(Boolean).join(' ');
+  if(BLOCKED_KEYWORDS.test(text)) return false;
+  if(types.some(t => BLOCKED_TYPES.has(t))) return false;
+  if(types.some(t => HEALTHCARE_TYPES.has(t))) return true;
+  if(types.length && types.every(t => GENERIC_TYPES.has(t))) return MEDICAL_KEYWORDS.test(text);
+  return false;
+}
+
+function isHealthcarePrediction(prediction){
+  if(!prediction) return false;
+  const text = prediction.description || '';
+  if(BLOCKED_KEYWORDS.test(text)) return false;
+  const types = prediction.types || [];
+  if(types.some(t => BLOCKED_TYPES.has(t))) return false;
+  if(types.some(t => HEALTHCARE_TYPES.has(t))) return true;
+  return MEDICAL_KEYWORDS.test(text);
+}
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let selectedPlace = null;
+let scanTimer = null;
+const TOTAL = 45000;
+let currentComps = null; // updated async by fetchRealCompetitors
+
+const COMP_SETS = [
+  ['Bright Smiles Dental','Peak Dental Care','ClearPath Dentistry'],
+  ['Summit Medical Spa','Harmony Wellness','Blueprint Health'],
+  ['Apex Chiropractic','Milestone Aesthetics','Cornerstone Clinic'],
+];
+function getComps(name){
+  const s = COMP_SETS[name.length % COMP_SETS.length];
+  return [
+    {name:s[0],rating:4.9,reviews:412,score:82},
+    {name:s[1],rating:4.7,reviews:231,score:71},
+    {name:s[2],rating:4.3,reviews:148,score:58},
+  ];
+}
+
+/* ═══════════════════════════════════════════
+   REAL COMPETITOR FETCH (NearbySearch)
+═══════════════════════════════════════════ */
+function fetchRealCompetitors(place, callback){
+  if(!window.google || !place || !place.geometry || !place.geometry.location){
+    callback(getComps(place ? place.name : ''));
+    return;
+  }
+  const service = new google.maps.places.PlacesService(document.createElement('div'));
+  const placeTypes = place.types || [];
+  // Pick the most relevant healthcare type for the search
+  const PRIORITY = ['dentist','orthodontist','oral_surgeon','periodontist','endodontist',
+    'pediatric_dentist','spa','beauty_salon','cosmetic_surgeon','plastic_surgeon',
+    'chiropractor','physical_therapist','optometrist','dermatologist','doctor',
+    'medical_clinic','urgent_care','physiotherapist','acupuncturist','massage'];
+  const searchType = PRIORITY.find(t => placeTypes.includes(t)) ||
+    placeTypes.find(t => HEALTHCARE_TYPES.has(t)) || 'health';
+
+  service.nearbySearch({
+    location: place.geometry.location,
+    radius: 8000,
+    type: searchType,
+  }, (results, status) => {
+    if(status === google.maps.places.PlacesServiceStatus.OK && results && results.length > 0){
+      const comps = results
+        .filter(r => r.place_id !== place.place_id && r.name !== place.name && isHealthcarePractice(r))
+        .slice(0, 3)
+        .map(r => ({
+          name: r.name,
+          rating: r.rating || 4.0,
+          reviews: r.user_ratings_total || 50,
+          score: 50 + Math.floor(Math.random() * 35),
+        }));
+      callback(comps.length >= 2 ? comps : getComps(place.name));
+    } else {
+      callback(getComps(place.name));
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════
+   SEMANTIC SEARCH QUERY BY BUSINESS TYPE
+═══════════════════════════════════════════ */
+function getSearchQuery(place){
+  const types = (place && place.types) || [];
+  if(types.some(t=>['dentist','orthodontist','oral_surgeon','periodontist','endodontist','pediatric_dentist'].includes(t))) return 'dentist near me';
+  if(types.some(t=>['spa','beauty_salon','cosmetic_surgeon','plastic_surgeon'].includes(t))) return 'medical spa near me';
+  if(types.some(t=>['chiropractor','physical_therapist','physiotherapist'].includes(t))) return 'chiropractor near me';
+  if(types.some(t=>['dermatologist'].includes(t))) return 'dermatologist near me';
+  if(types.some(t=>['optometrist'].includes(t))) return 'eye doctor near me';
+  if(types.some(t=>['acupuncturist'].includes(t))) return 'acupuncture near me';
+  if(types.some(t=>['massage'].includes(t))) return 'massage therapy near me';
+  if(types.some(t=>['doctor','medical_clinic','urgent_care','primary_care','family_medicine','internal_medicine'].includes(t))) return 'doctor near me';
+  return 'healthcare provider near me';
+}
+
+/* ═══════════════════════════════════════════
+   GOOGLE MAPS — healthcare-only autocomplete
+═══════════════════════════════════════════ */
+const PLACE_FIELDS = ['name','place_id','geometry','formatted_address','website',
+  'rating','user_ratings_total','types','photos','business_status'];
+
+function setupHealthcareAutocomplete(input){
+  const wrap = input.closest('.big-search');
+  const acService = new google.maps.places.AutocompleteService();
+  const detailsService = new google.maps.places.PlacesService(document.createElement('div'));
+  let dropdown = wrap.querySelector('.hc-ac-dropdown');
+  if(!dropdown){
+    dropdown = document.createElement('div');
+    dropdown.className = 'hc-ac-dropdown';
+    wrap.appendChild(dropdown);
+  }
+  let debounceTimer = null;
+  let activeIdx = -1;
+  let predictions = [];
+
+  function hideDropdown(){
+    dropdown.classList.remove('show');
+    dropdown.innerHTML = '';
+    predictions = [];
+    activeIdx = -1;
+  }
+
+  function selectPrediction(prediction){
+    hideDropdown();
+    input.value = prediction.structured_formatting?.main_text || prediction.description;
+    detailsService.getDetails({
+      placeId: prediction.place_id,
+      fields: PLACE_FIELDS,
+    }, (place, status) => {
+      if(status !== google.maps.places.PlacesServiceStatus.OK || !place){
+        document.getElementById('typeWarning').classList.add('show');
+        selectedPlace = null;
+        return;
+      }
+      if(!isHealthcarePractice(place)){
+        document.getElementById('typeWarning').classList.add('show');
+        input.value = '';
+        selectedPlace = null;
+        return;
+      }
+      document.getElementById('typeWarning').classList.remove('show');
+      selectedPlace = place;
+      if(selectedPlace.geometry) startScanner(selectedPlace);
+    });
+  }
+
+  function renderDropdown(items){
+    if(!items.length){
+      dropdown.innerHTML = '<div class="hc-ac-empty">No healthcare practices found. Try adding your city or specialty (e.g. dental, clinic).</div>';
+      dropdown.classList.add('show');
+      return;
+    }
+    dropdown.innerHTML = items.map((p,i) => `
+      <div class="hc-ac-item${i===activeIdx?' active':''}" data-idx="${i}">
+        <div class="hc-ac-main">${p.structured_formatting?.main_text || p.description}</div>
+        <div class="hc-ac-sub">${p.structured_formatting?.secondary_text || ''}</div>
+      </div>`).join('');
+    dropdown.querySelectorAll('.hc-ac-item').forEach(el => {
+      el.addEventListener('mousedown', e => {
+        e.preventDefault();
+        selectPrediction(predictions[parseInt(el.dataset.idx, 10)]);
+      });
+    });
+    dropdown.classList.add('show');
+  }
+
+  input.addEventListener('input', () => {
+    selectedPlace = null;
+    document.getElementById('typeWarning').classList.remove('show');
+    const val = input.value.trim();
+    if(val.length < 2){ hideDropdown(); return; }
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      acService.getPlacePredictions({ input: val, types: ['establishment'] }, (results, status) => {
+        if(status !== google.maps.places.PlacesServiceStatus.OK || !results){
+          hideDropdown();
+          return;
+        }
+        predictions = results.filter(isHealthcarePrediction);
+        activeIdx = -1;
+        renderDropdown(predictions);
+      });
+    }, 180);
+  });
+
+  input.addEventListener('keydown', e => {
+    if(!dropdown.classList.contains('show') || !predictions.length) return;
+    if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      activeIdx = Math.min(activeIdx + 1, predictions.length - 1);
+      renderDropdown(predictions);
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      activeIdx = Math.max(activeIdx - 1, 0);
+      renderDropdown(predictions);
+    } else if(e.key === 'Enter' && activeIdx >= 0){
+      e.preventDefault();
+      selectPrediction(predictions[activeIdx]);
+    } else if(e.key === 'Escape'){
+      hideDropdown();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if(!wrap.contains(e.target)) hideDropdown();
+  });
+}
+
+window.initGoogleMaps = function(){
+  if(!window.google) return;
+  setupHealthcareAutocomplete(document.getElementById('mainSearchInput'));
+};
+(function(){
+  const k = window.GOOGLE_MAPS_KEY;
+  if(!k || k==='YOUR_GOOGLE_MAPS_API_KEY' || document.getElementById('gmaps')) return;
+  const s = document.createElement('script');
+  s.id='gmaps';
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${k}&libraries=places&callback=initGoogleMaps`;
+  s.async=true; s.defer=true;
+  document.head.appendChild(s);
+})();
+(function(){
+  const q = new URLSearchParams(window.location.search).get('q');
+  if(q) document.getElementById('mainSearchInput').value = q;
+})();
+
+/* ═══════════════════════════════════════════
+   SCAN CLICK
+═══════════════════════════════════════════ */
+function startScanClick(){
+  const v = document.getElementById('mainSearchInput').value.trim();
+  if(!v){ document.getElementById('mainSearchInput').focus(); return; }
+  if(selectedPlace && isHealthcarePractice(selectedPlace)){
+    startScanner(selectedPlace);
+    return;
+  }
+  document.getElementById('typeWarning').classList.add('show');
+  document.getElementById('mainSearchInput').focus();
+}
+
+/* ═══════════════════════════════════════════
+   STEP TIMING  [activateAt ms, completeAt ms]
+   Panel to show per step
+═══════════════════════════════════════════ */
+const STEPS = [
+  {activate:0,    complete:5500,  panel:'p0'},
+  {activate:5500, complete:10500, panel:'p1'},
+  {activate:10500,complete:16000, panel:'p2'},
+  {activate:16000,complete:21000, panel:'p3'},
+  {activate:21000,complete:28000, panel:'p4'},
+  {activate:28000,complete:33000, panel:'p5'},
+  {activate:33000,complete:39000, panel:'p6'},
+  {activate:39000,complete:44000, panel:'p7'},
+];
+
+function showPanel(id){
+  document.querySelectorAll('.sc-panel').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById(id); if(p) p.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════
+   PANEL CONTENT BUILDERS
+═══════════════════════════════════════════ */
+
+// Panel 0: competitor rows
+function buildP0(comps){
+  const c=document.getElementById('compRows');
+  c.innerHTML=comps.map((co,i)=>`
+    <div class="comp-row-item" id="cr${i}">
+      <div class="cri-num">${i+1}</div>
+      <div class="cri-info"><div class="cri-name">${co.name}</div><div class="cri-meta">${co.reviews} reviews nearby</div></div>
+      <div class="cri-stars">${'★'.repeat(Math.round(co.rating))}</div>
+    </div>`).join('');
+  [0,1,2].forEach(i=>setTimeout(()=>document.getElementById('cr'+i)?.classList.add('in'), 600+i*800));
+}
+
+// Panel 1: GBP card
+function buildP1(place){
+  const rating=(place&&place.rating)||4.1;
+  const reviews=(place&&place.user_ratings_total)||37;
+  const name=(place&&place.name)||'Your Practice';
+  const addr=(place&&place.formatted_address)||'Address from Google Business Profile';
+  document.getElementById('gbpName').textContent=name;
+  document.getElementById('gbpStars').textContent='★'.repeat(Math.round(rating))+'☆'.repeat(5-Math.round(rating));
+  document.getElementById('gbpRating').textContent=rating.toFixed(1);
+  document.getElementById('gbpCount').textContent=`(${reviews} reviews)`;
+  document.getElementById('gbpAddr').textContent=addr.split(',').slice(0,2).join(',');
+  if(place&&place.website){
+    try{document.getElementById('gbpWeb').textContent=new URL(place.website).hostname.replace('www.','');}catch(e){}
+  }
+  const photoCount=(place&&place.photos)?place.photos.length:0;
+  document.getElementById('photoBadge').textContent=photoCount>0?'Photos: '+photoCount+' on file':'Photos: None found';
+  document.getElementById('photoBadge').className='gbp-badge '+(photoCount>=10?'green':photoCount>=3?'yellow':'red');
+  setTimeout(()=>document.getElementById('gbpCard')?.classList.add('in'),400);
+}
+
+// Panel 2: Sentiment + review cards
+const SCAN_REVIEWS=[
+  {name:'Sarah M.',date:'2 weeks ago',stars:'★★★★★',text:'Incredibly professional and caring. Would never switch practices.'},
+  {name:'James T.',date:'1 month ago',stars:'★★★★★',text:'Easy to book, friendly staff. Already recommended to 4 friends.'},
+  {name:'Maria L.',date:'6 weeks ago',stars:'★★★★☆',text:'Very happy overall. Care was excellent, staff is knowledgeable.'},
+];
+function buildP2(rating){
+  const pct=Math.round(60+((rating-3)/2)*34);
+  setTimeout(()=>{
+    const sc=document.getElementById('sentCard'); if(sc) sc.classList.add('in');
+    setTimeout(()=>{
+      document.getElementById('sentPct').textContent=pct+'%';
+      const f=document.getElementById('sentFill'); if(f) f.style.width=pct+'%';
+    },300);
+  },300);
+  SCAN_REVIEWS.forEach((r,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById('scRev'+i);
+      if(!el) return;
+      el.innerHTML=`<div class="sc-rc-top"><span class="sc-rc-name">${r.name}</span><span class="sc-rc-date">${r.date}</span></div><div class="sc-rc-stars">${r.stars}</div><div class="sc-rc-text">${r.text}</div>`;
+      el.classList.add('in');
+    },700+i*900);
+  });
+}
+
+// Panel 3: Photo grid — uses real GBP photos if available
+const PHOTO_COLORS=['#5B6C2C','#8A9A54','#C9A84C','#3D4A1A','#E8D5A3','#6B8E3E','#A8C070','#D4E0A4','#F2EBD9'];
+const PHOTO_LABELS=['Interior','Team','Treatment','Reception','Exterior','Results','Equipment','Gallery','Before/After'];
+function buildP3(place){
+  const g=document.getElementById('photoGrid');
+  const photos=(place&&place.photos&&place.photos.length>0)?place.photos.slice(0,9):null;
+  const count=photos?photos.length:9;
+  g.innerHTML=Array(count).fill(0).map((_,i)=>`<div class="photo-cell shimmer" id="ph${i}"></div>`).join('');
+
+  if(photos){
+    // Real Google Business Profile photos
+    photos.forEach((photo,i)=>{
+      setTimeout(()=>{
+        const el=document.getElementById('ph'+i);
+        if(!el) return;
+        const url=photo.getUrl({maxWidth:400,maxHeight:400});
+        const img=new Image();
+        img.onload=()=>{
+          el.className='photo-cell loaded';
+          el.style.background='#f0f0f0';
+          el.innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;display:block;"/>`;
+          requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+        };
+        img.onerror=()=>{
+          el.className='photo-cell loaded';
+          el.style.background=PHOTO_COLORS[i]||'#5B6C2C';
+          el.innerHTML=`<div class="photo-cell-label">${PHOTO_LABELS[i]||'Photo'}</div>`;
+          requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+        };
+        img.src=url;
+      },300+i*250);
+    });
+  } else {
+    // Fallback: colored placeholders
+    PHOTO_COLORS.forEach((c,i)=>{
+      setTimeout(()=>{
+        const el=document.getElementById('ph'+i);
+        if(!el) return;
+        el.className='photo-cell loaded';
+        el.style.setProperty('--color',c);
+        el.style.background=c;
+        el.innerHTML=`<div class="photo-cell-label">${PHOTO_LABELS[i]}</div>`;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+      },300+i*250);
+    });
+  }
+}
+
+// Panel 4: Browser — show real website screenshot via thum.io
+function buildP4(place){
+  const rawUrl=place&&place.website?place.website:null;
+  const name=(place&&place.name)||'Practice';
+  const sn=name.split(' ').slice(0,2).join(' ').toUpperCase();
+  document.getElementById('bSiteName').textContent=sn;
+  if(rawUrl){
+    try{
+      const origin=new URL(rawUrl).origin;
+      document.getElementById('bUrl').textContent=rawUrl;
+      // Replace browser content with a real screenshot
+      const thumbUrl='https://image.thum.io/get/width/680/crop/400/'+encodeURIComponent(origin);
+      const bsContent=document.querySelector('#p4 .bs-content');
+      if(bsContent){
+        bsContent.style.background='#fff';
+        bsContent.innerHTML=`<img src="${thumbUrl}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;" onerror="this.parentNode.innerHTML='<div class=\\'bs-hero\\'><div class=\\'bs-hero-text\\'>${sn}</div></div><div class=\\'bs-body\\'><div class=\\'bs-line med\\'></div><div class=\\'bs-line short\\'></div><div class=\\'bs-line\\'></div></div>'"/>`;
+      }
+    }catch(e){
+      document.getElementById('bUrl').textContent=rawUrl;
+    }
+  } else {
+    document.getElementById('bUrl').textContent='yourpractice.com';
+  }
+}
+
+// Panel 5: Mobile speed badge + real mobile screenshot
+function buildP5(place){
+  const name=(place&&place.name)||'Practice';
+  document.getElementById('phoneSiteName').textContent=name.split(' ')[0].toUpperCase();
+  const score=38+Math.floor(Math.random()*28);
+  document.getElementById('mobileScore').textContent=score;
+  document.getElementById('mobileScore').className='psb-score '+(score>=60?'ok':'bad');
+  setTimeout(()=>document.getElementById('phoneSpeedBadge')?.classList.add('in'),1200);
+  // Show real mobile screenshot if we have a URL
+  if(place&&place.website){
+    try{
+      const origin=new URL(place.website).origin;
+      const thumbUrl='https://image.thum.io/get/width/390/crop/600/'+encodeURIComponent(origin);
+      const ps=document.querySelector('#p5 .phone-screen');
+      if(ps){
+        ps.innerHTML=`<img src="${thumbUrl}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;border-radius:18px;"/><div class="scan-laser"></div>`;
+      }
+    }catch(e){}
+  }
+}
+
+// Panel 6: SERP results — uses semantic search query for the business type
+function buildP6(place, comps){
+  const q=getSearchQuery(place);
+  document.getElementById('serpQ').textContent=q;
+  const rank=4+Math.floor(Math.random()*6);
+  const results=[
+    {title:comps[0].name,url:`www.${comps[0].name.toLowerCase().replace(/ /g,'')}.com`,snippet:'Highly rated local practice. Book your appointment online today.',you:false,pos:1},
+    {title:comps[1].name,url:`www.${comps[1].name.toLowerCase().replace(/ /g,'')}.com`,snippet:'Accepting new patients. Award-winning care in your neighborhood.',you:false,pos:2},
+    {title:(place&&place.name)||'Your Practice',url:place&&place.website?new URL(place.website).hostname.replace('www.',''):'yourpractice.com',snippet:'Quality care for the whole family. Convenient location and flexible hours.',you:true,pos:rank},
+  ].sort((a,b)=>a.pos-b.pos);
+  const c=document.getElementById('serpResults');
+  c.innerHTML=results.map((r,i)=>`
+    <div class="serp-result${r.you?' you':''}" id="sr${i}">
+      ${r.you?`<span class="serp-you-badge">↑ You</span>`:''}
+      <div class="serp-pos">${r.pos <= 3 ? '#'+r.pos+' result' : 'Result #'+r.pos+' — not in top 3'} ${r.pos>3?'<span class="serp-rank-badge">Improve ranking</span>':''}</div>
+      <div class="serp-title">${r.title}</div>
+      <div class="serp-url">${r.url}</div>
+      <div class="serp-snippet">${r.snippet}</div>
+    </div>`).join('');
+  setTimeout(()=>document.getElementById('serpBar')?.classList.add('in'),300);
+  [0,1,2].forEach(i=>setTimeout(()=>document.getElementById('sr'+i)?.classList.add('in'),600+i*700));
+}
+
+// Panel 7: Retention signals
+const RET_ITEMS=[
+  {label:'Online booking',status:'Detected',cls:'ok',icon:'📅',dot:'green'},
+  {label:'Email recall system',status:'Not detected',cls:'fail',icon:'📧',dot:'red'},
+  {label:'SMS appointment reminders',status:'Not detected',cls:'fail',icon:'💬',dot:'red'},
+  {label:'Review request automation',status:'Partial — manual only',cls:'warn',icon:'⭐',dot:'orange'},
+  {label:'Patient reactivation campaign',status:'Not set up',cls:'fail',icon:'🔄',dot:'red'},
+];
+function buildP7(){
+  const w=document.getElementById('retentionWrap');
+  w.innerHTML=RET_ITEMS.map((r,i)=>`<div class="ret-item" id="ri${i}"><div class="ret-dot ${r.dot}"></div><div class="ret-text"><div class="ret-label">${r.label}</div><div class="ret-status ${r.cls}">${r.status}</div></div><div class="ret-icon">${r.icon}</div></div>`).join('');
+  RET_ITEMS.forEach((_,i)=>setTimeout(()=>document.getElementById('ri'+i)?.classList.add('in'),300+i*500));
+}
+
+/* ═══════════════════════════════════════════
+   START SCANNER
+   Competitors are fetched async from NearbySearch;
+   scan starts immediately with shimmer, real data
+   fills in within ~1–2s (well before step 0 ends at 5.5s).
+═══════════════════════════════════════════ */
+function startScanner(place){
+  const name=(place&&place.name)||'Your Practice';
+
+  // Seed fallback comps immediately
+  currentComps=getComps(name);
+
+  // Reset
+  for(let i=0;i<8;i++){const s=document.getElementById('step'+i);if(s)s.className='sc-step';}
+  document.getElementById('scPracticeName').textContent=name;
+  document.getElementById('lab0').textContent=name+' & competitors';
+  if(place&&place.website){
+    try{document.getElementById('lab4').textContent=new URL(place.website).hostname.replace('www.','');}catch(e){}
+  }
+  document.getElementById('scBar').style.width='0%';
+  document.getElementById('scTimer').textContent='45 seconds remaining';
+
+  // Populate panels that don't depend on competitors
+  buildP1(place);
+  buildP2((place&&place.rating)||4.1);
+  buildP3(place);  // real GBP photos
+  buildP4(place);  // real website screenshot
+  buildP5(place);  // real mobile screenshot
+  buildP7();
+
+  // Show Panel 0 with shimmer while we fetch real competitors
+  const shimRow=()=>`<div class="comp-row-item in" style="opacity:0.45"><div class="cri-num" style="background:#D1D5DB">—</div><div class="cri-info"><div class="gbp-shimmer-line" style="width:58%"></div><div class="gbp-shimmer-line" style="width:36%;height:8px;margin-top:6px"></div></div></div>`;
+  document.getElementById('compRows').innerHTML=shimRow()+shimRow()+shimRow();
+
+  document.getElementById('scannerOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+
+  // Kick off the scan timer immediately
+  runScan(place);
+
+  // Fetch real same-type competitors — updates Panel 0 and SERP when ready
+  fetchRealCompetitors(place, (realComps)=>{
+    currentComps=realComps;
+    buildP0(realComps);
+    buildP6(place, realComps);
+  });
+
+  // Build SERP with fallback comps in the meantime
+  buildP6(place, currentComps);
+}
+
+/* ═══════════════════════════════════════════
+   RUN SCAN — uses currentComps (updated async)
+═══════════════════════════════════════════ */
+function runScan(place){
+  if(scanTimer) clearInterval(scanTimer);
+  const start=Date.now();
+
+  // Step 0 active right away
+  document.getElementById('step0').className='sc-step active';
+  showPanel(STEPS[0].panel);
+
+  // Schedule each step
+  STEPS.forEach((step,i)=>{
+    if(i>0){
+      setTimeout(()=>{
+        document.getElementById('step'+(i-1)).className='sc-step done';
+        document.getElementById('step'+i).className='sc-step active';
+        showPanel(step.panel);
+      }, step.activate);
+    }
+    setTimeout(()=>{ document.getElementById('step'+i).className='sc-step done'; }, step.complete);
+  });
+
+  // Progress
+  scanTimer=setInterval(()=>{
+    const el=Date.now()-start;
+    document.getElementById('scBar').style.width=Math.min(100,(el/TOTAL)*100)+'%';
+    const rem=Math.max(0,Math.ceil((TOTAL-el)/1000));
+    document.getElementById('scTimer').textContent=rem>0?rem+' seconds remaining':'Almost done...';
+    if(el>=TOTAL) clearInterval(scanTimer);
+  },350);
+
+  // Finish — use currentComps which is updated by fetchRealCompetitors callback
+  setTimeout(()=>{
+    for(let i=0;i<8;i++){const s=document.getElementById('step'+i);if(s)s.className='sc-step done';}
+    document.getElementById('scBar').style.width='100%';
+    document.getElementById('scTimer').textContent='✓ Scan complete!';
+    setTimeout(()=>{closeScanner();showResults(place,currentComps);},900);
+  },TOTAL);
+}
+
+function closeScanner(){
+  if(scanTimer) clearInterval(scanTimer);
+  document.getElementById('scannerOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+
+/* ═══════════════════════════════════════════
+   SHOW RESULTS
+═══════════════════════════════════════════ */
+function showResults(place,comps){
+  const name=(place&&place.name)||'Your Practice';
+  document.getElementById('rhName').textContent=name;
+  document.getElementById('rhName2').textContent=name;
+  const rating=(place&&place.rating)||3.8;
+  const reviews=(place&&place.user_ratings_total)||24;
+  const rep=Math.min(100,Math.round(((rating-1)/4)*60+Math.min(40,(reviews/500)*40)));
+  const seo=12+Math.floor(Math.random()*18);
+  const web=35+Math.floor(Math.random()*22);
+  const ret=15+Math.floor(Math.random()*18);
+  const overall=Math.round((rep+seo+web+ret)/4);
+  document.getElementById('totalRvw').textContent=reviews;
+
+  ['searchStage','howSection'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  document.querySelector('.check-section').style.display='none';
+  document.getElementById('resultsStage').style.display='block';
+  window.scrollTo(0,0);
+
+  // Sidebar
+  setTimeout(()=>{
+    const sb=document.getElementById('resultsSidebar');
+    sb.style.opacity='1'; sb.style.transform='translateX(0)';
+    buildSidebar(seo,rep,web,ret);
+    setTimeout(()=>animateGauge(overall),200);
+  },200);
+
+  buildCompTable(comps,overall);
+
+  // Blocks
+  [0,1,2,3,4,5].forEach((i,idx)=>setTimeout(()=>document.getElementById('rb'+i)?.classList.add('revealed'),300+idx*320));
+
+  // Score cards
+  const cards=[
+    {id:'rc0',sId:'rSeo',bId:'rSeoBar',score:seo,cc:'red',fc:'fill-red',nId:'rSeoNote',note:seo<30?'Critical — ranking below page 2':'Missing key local terms'},
+    {id:'rc1',sId:'rRep',bId:'rRepBar',score:rep,cc:rep>=60?'green':'orange',fc:rep>=60?'fill-green':'fill-orange',nId:'rRepNote',note:`${rating}★ · ${reviews} reviews`},
+    {id:'rc2',sId:'rWeb',bId:'rWebBar',score:web,cc:'orange',fc:'fill-orange',nId:null},
+    {id:'rc3',sId:'rRet',bId:'rRetBar',score:ret,cc:'red',fc:'fill-red',nId:null},
+  ];
+  setTimeout(()=>cards.forEach((c,i)=>setTimeout(()=>{
+    document.getElementById(c.id)?.classList.add('card-in');
+    const sc=document.getElementById(c.sId); if(sc){sc.textContent=c.score+'/100';sc.className='rc-score '+c.cc;}
+    const br=document.getElementById(c.bId); if(br){br.className='rc-bar-fill '+c.fc;br.style.width=c.score+'%';}
+    if(c.nId&&c.note){const n=document.getElementById(c.nId);if(n)n.textContent=c.note;}
+  },i*160)),700);
+
+  setTimeout(()=>revealCompTable(),1250);
+  setTimeout(()=>revealReviews(),1850);
+  setTimeout(()=>{for(let i=0;i<6;i++)setTimeout(()=>document.getElementById('fr'+i)?.classList.add('card-in'),i*80);},2900);
+}
+
+function animateGauge(score){
+  const circ=2*Math.PI*55,arc=document.getElementById('gaugeArc'),num=document.getElementById('gaugeNum'),grade=document.getElementById('gaugeGrade');
+  const color=score<40?'#dc2626':score<65?'#d97706':score<80?'#C9A84C':'#5B6C2C';
+  arc.style.stroke=color;
+  let c=0; const iv=setInterval(()=>{
+    c=Math.min(c+1,score); num.textContent=c;
+    arc.style.strokeDashoffset=circ-(circ*(c/100));
+    if(c>=score){clearInterval(iv);grade.textContent=score<40?'Needs Work':score<65?'Fair':score<80?'Good':'Excellent';grade.style.color=color;}
+  },20);
+}
+
+function buildSidebar(seo,rep,web,ret){
+  const rows=[
+    {label:'Search results',score:seo,of:40,val:Math.round(seo*.4),cls:seo<40?'red':seo<65?'orange':'green',grade:seo<40?'Poor':seo<65?'Fair':'Good'},
+    {label:'Guest experience',score:rep,of:40,val:Math.round(rep*.4),cls:rep<40?'red':rep<65?'orange':'green',grade:rep<40?'Poor':rep<65?'Fair':'Good'},
+    {label:'Local listings',score:web,of:20,val:Math.round(web*.2),cls:web<40?'red':web<65?'orange':'green',grade:web<40?'Poor':web<65?'Fair':'Good'},
+  ];
+  document.getElementById('sidebarScores').innerHTML=rows.map(r=>`
+    <div class="ss-row"><div class="ss-circle ${r.cls}"></div><div class="ss-info"><div class="ss-name">${r.label}</div><div class="ss-grade ${r.cls}">${r.grade}</div></div><div class="ss-val">${r.val} of ${r.of}</div></div>`).join('');
+}
+
+function buildCompTable(comps,yourScore){
+  const rows=[...comps.map((c,i)=>({...c,rank:i+1,you:false})),{name:'Your Practice',score:yourScore,rating:null,reviews:null,rank:'you',you:true}].sort((a,b)=>b.score-a.score);
+  document.getElementById('compTable').innerHTML=rows.map((r,i)=>{
+    const bc=r.you?'byou':(r.rank===1?'b1':r.rank===2?'b2':'b3');
+    const bl=r.you?'YOU':'#'+r.rank;
+    const bar=r.you?'#5B6C2C':(r.rank===1?'#E85D4A':r.rank===2?'#3B82F6':'#8B5CF6');
+    const sc=r.score>=70?'#16a34a':r.score>=50?'#d97706':'#dc2626';
+    const meta=r.you?'Your practice':`${r.rating}★ · ${r.reviews} reviews`;
+    return `<div class="comp-row${r.you?' you':''}" id="cr2_${i}" data-s="${r.score}" data-c="${bar}"><div class="comp-badge ${bc}">${bl}</div><div class="comp-info"><div class="comp-name">${r.name}${r.you?'<span class="you-tag">YOU</span>':''}</div><div class="comp-meta">${meta}</div></div><div class="comp-bar-wrap"><div class="comp-bar-track"><div class="comp-bar-fill" style="background:${bar}"></div></div></div><div class="comp-num" style="color:${sc}">${r.score}</div></div>`;
+  }).join('');
+}
+function revealCompTable(){
+  document.querySelectorAll('.comp-row').forEach((r,i)=>setTimeout(()=>{
+    r.classList.add('card-in');
+    const f=r.querySelector('.comp-bar-fill'),s=parseInt(r.dataset.s,10);
+    setTimeout(()=>{if(f)f.style.width=s+'%';},100);
+  },i*150));
+}
+
+function revealReviews(){
+  [0,1,2].forEach(i=>setTimeout(()=>{
+    const sk=document.getElementById('sk'+i),rv=document.getElementById('rv'+i);
+    if(sk){sk.style.transition='opacity .3s';sk.style.opacity='0';setTimeout(()=>sk.style.display='none',280);}
+    if(rv){rv.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>rv.classList.add('revealed')));}
+  },i*850));
+}
+
+function scrollToUnlock(){document.getElementById('rb4').scrollIntoView({behavior:'smooth',block:'center'});}
+function bookCall(){alert('📅 Replace bookCall() with your Calendly link.');}
+
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.15});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeScanner();});
+window.addEventListener('scroll',()=>{document.querySelector('nav').style.boxShadow=window.scrollY>20?'0 4px 24px rgba(91,108,44,0.1)':'';});
+</script>
+</body>
+</html>

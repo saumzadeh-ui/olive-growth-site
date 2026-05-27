@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dental Practices — Olive Growth AI Marketing</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --olive:#5B6C2C;--olive-light:#8A9A54;--olive-dark:#3D4A1A;
+      --cream:#FAF7EF;--cream-dark:#F2EBD9;--gold:#C9A84C;--gold-light:#E8CC80;
+      --text:#1C1C1C;--text-mid:#4A4A4A;--text-soft:#6E6E6E;--white:#fff;
+      --border:rgba(91,108,44,0.15);--shadow:0 4px 24px rgba(91,108,44,0.12);
+      --shadow-lg:0 12px 48px rgba(91,108,44,0.18);--radius:12px;--radius-lg:20px;
+      --t:0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;border:none;outline:none;font-family:inherit}
+    .container{max-width:1160px;margin:0 auto;padding:0 24px}
+    .btn-gold{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#fff;padding:15px 32px;border-radius:50px;font-size:16px;font-weight:700;transition:var(--t);white-space:nowrap;border:none;cursor:pointer}
+    .btn-gold:hover{background:#b8960c;transform:translateY(-2px);box-shadow:0 8px 32px rgba(201,168,76,.4)}
+    .btn-outline{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--olive);border:2px solid var(--olive);padding:13px 28px;border-radius:50px;font-size:15px;font-weight:600;transition:var(--t)}
+    .btn-outline:hover{background:var(--olive);color:#fff}
+    .label-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(91,108,44,.08);color:var(--olive);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:16px}
+    .h2{font-size:clamp(28px,4vw,46px);font-weight:900;letter-spacing:-1.5px;line-height:1.1}
+    .h2 em{color:var(--olive);font-style:normal}
+    .fade-up{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.vis{opacity:1;transform:translateY(0)}
+    .s1{transition-delay:.1s}.s2{transition-delay:.2s}.s3{transition-delay:.3s}.s4{transition-delay:.4s}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--olive)}
+    .logo-icon{width:34px;height:34px;border-radius:9px;background:var(--olive);display:flex;align-items:center;justify-content:center}
+    .logo-icon svg{fill:#fff}
+    .nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+    .nav-links a{font-size:14px;font-weight:500;color:var(--text-mid);transition:var(--t)}
+    .nav-links a:hover{color:var(--olive)}
+    .nav-cta .btn-gold{padding:10px 22px;font-size:14px}
+    @media(max-width:880px){.nav-links{display:none}}
+
+    /* HERO */
+    .hero{padding:130px 0 80px;background:var(--cream);position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;top:-150px;right:-150px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(91,108,44,.07) 0%,transparent 70%);pointer-events:none}
+    .hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center}
+    @media(max-width:860px){.hero-grid{grid-template-columns:1fr}}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:50px;padding:7px 16px;font-size:13px;font-weight:600;color:var(--olive);margin-bottom:24px;box-shadow:0 2px 12px rgba(91,108,44,.08)}
+    .hero-eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.2)}}
+    .hero h1{font-size:clamp(36px,5vw,66px);font-weight:900;letter-spacing:-2.5px;line-height:1.05;margin-bottom:22px}
+    .hero h1 em{color:var(--olive);font-style:normal}
+    .hero-sub{font-size:19px;color:var(--text-mid);line-height:1.7;max-width:540px;margin-bottom:36px}
+
+    /* search bar */
+    .search-bar{display:flex;background:#fff;border:2px solid var(--border);border-radius:50px;box-shadow:0 4px 20px rgba(91,108,44,.1);overflow:hidden;max-width:580px;transition:var(--t)}
+    .search-bar:focus-within{border-color:var(--olive);box-shadow:0 0 0 4px rgba(91,108,44,.1)}
+    .search-bar .si{padding:0 16px;font-size:18px;display:flex;align-items:center;flex-shrink:0}
+    .search-bar input{flex:1;border:none;outline:none;background:transparent;font-size:16px;color:var(--text);padding:15px 0;font-family:inherit}
+    .search-bar input::placeholder{color:var(--text-soft)}
+    .search-bar .go-btn{background:var(--gold);color:#fff;font-size:14px;font-weight:700;padding:11px 24px;border-radius:50px;margin:5px;border:none;cursor:pointer;transition:var(--t);white-space:nowrap}
+    .search-bar .go-btn:hover{background:#b8960c}
+    .hero-note{font-size:13px;color:var(--text-soft);margin-top:10px;padding-left:8px}
+
+    /* hero right — tooth graphic / stats card */
+    .hero-right{display:flex;flex-direction:column;gap:16px}
+    .stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;box-shadow:var(--shadow)}
+    .stat-card-title{font-size:13px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.8px;margin-bottom:20px}
+    .stat-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(91,108,44,.08)}
+    .stat-row:last-child{border-bottom:none}
+    .stat-row .sl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+    .stat-val{font-size:15px;font-weight:800;color:var(--olive)}
+    .mini-bar{height:6px;border-radius:3px;background:var(--cream-dark);margin-top:4px;overflow:hidden}
+    .mini-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--olive),var(--gold));animation:fillBar 1.5s ease forwards}
+    @keyframes fillBar{from{width:0}}
+    .badge-pill{background:rgba(34,197,94,.1);color:#16a34a;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+
+    .floating-notif{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;font-size:13px;animation:floatY 5s ease-in-out infinite}
+    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .notif-icon{font-size:24px;flex-shrink:0}
+    .notif-title{font-size:14px;font-weight:700;color:var(--text)}
+    .notif-sub{font-size:12px;color:var(--text-soft)}
+
+    /* TRUST BAR */
+    .trust-bar{background:var(--olive);padding:14px 0;overflow:hidden}
+    .trust-inner{display:flex;gap:40px;width:max-content;animation:ticker 24s linear infinite}
+    @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .ti{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap}
+    .ti .d{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+    /* PAIN POINTS */
+    .pain-section{padding:96px 0;background:#fff}
+    .pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+    @media(max-width:800px){.pain-grid{grid-template-columns:1fr}}
+    .pain-cards{display:flex;flex-direction:column;gap:14px}
+    .pain-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;display:flex;gap:14px;transition:var(--t)}
+    .pain-card:hover{box-shadow:var(--shadow);transform:translateX(4px)}
+    .pain-card .pi{width:42px;height:42px;border-radius:11px;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .pain-card h4{font-size:15px;font-weight:700;margin-bottom:4px}
+    .pain-card p{font-size:14px;color:var(--text-soft);line-height:1.55}
+
+    /* FEATURES FOR DENTAL */
+    .features-section{padding:96px 0;background:var(--cream)}
+    .features-header{text-align:center;margin-bottom:60px}
+    .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    @media(max-width:900px){.features-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.features-grid{grid-template-columns:1fr}}
+    .fc{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:30px 26px;transition:var(--t);position:relative;overflow:hidden}
+    .fc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--olive),var(--gold));opacity:0;transition:var(--t)}
+    .fc:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
+    .fc:hover::before{opacity:1}
+    .fc .fi{width:52px;height:52px;border-radius:14px;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
+    .fc h3{font-size:17px;font-weight:800;margin-bottom:8px}
+    .fc p{font-size:14px;color:var(--text-mid);line-height:1.65}
+    .fc .tag{display:inline-block;margin-top:14px;background:rgba(91,108,44,.08);color:var(--olive);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+
+    /* BEFORE/AFTER */
+    .before-after{padding:96px 0;background:#fff}
+    .ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+    @media(max-width:760px){.ba-grid{grid-template-columns:1fr}}
+    .ba-card{border-radius:var(--radius-lg);padding:36px 32px}
+    .ba-before{background:#FEF2F2;border:1px solid rgba(220,38,38,.12)}
+    .ba-after{background:#F0F7EC;border:1px solid rgba(91,108,44,.2)}
+    .ba-label{font-size:13px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:20px}
+    .ba-before .ba-label{color:#dc2626}
+    .ba-after .ba-label{color:var(--olive)}
+    .ba-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:15px}
+    .ba-before .ba-item::before{content:'✗';color:#dc2626;font-weight:700;flex-shrink:0}
+    .ba-after .ba-item::before{content:'✓';color:var(--olive);font-weight:700;flex-shrink:0}
+
+    /* STATS */
+    .stats-section{padding:72px 0;background:var(--olive-dark)}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+    @media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+    .ss{text-align:center}
+    .ss .n{font-size:clamp(44px,5vw,66px);font-weight:900;color:#fff;letter-spacing:-2px;line-height:1}
+    .ss .n .sx{font-size:.55em}
+    .ss .l{font-size:14px;color:rgba(255,255,255,.65);margin-top:8px}
+
+    /* TESTIMONIALS */
+    .testi-section{padding:96px 0;background:var(--cream)}
+    .testi-header{text-align:center;margin-bottom:52px}
+    .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    @media(max-width:860px){.testi-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto}}
+    .tc{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:30px;display:flex;flex-direction:column;transition:var(--t)}
+    .tc:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
+    .tc .stars{color:#F59E0B;font-size:17px;letter-spacing:2px;margin-bottom:14px}
+    .tc .quote{font-size:15px;line-height:1.7;color:var(--text-mid);font-style:italic;flex:1;margin-bottom:22px}
+    .tc .quote strong{color:var(--text);font-style:normal}
+    .tc .author{display:flex;align-items:center;gap:12px}
+    .tc .av{width:46px;height:46px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0}
+    .tc .an{font-size:14px;font-weight:700}
+    .tc .ar{font-size:12px;color:var(--text-soft)}
+    .tc .result{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;font-weight:700;color:var(--olive)}
+
+    /* SPECIALTIES */
+    .specialties-section{padding:80px 0;background:#fff}
+    .sp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    @media(max-width:800px){.sp-grid{grid-template-columns:repeat(2,1fr)}}
+    .sp-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;text-align:center;transition:var(--t)}
+    .sp-card:hover{border-color:var(--olive);box-shadow:var(--shadow)}
+    .sp-icon{font-size:32px;margin-bottom:12px}
+    .sp-name{font-size:14px;font-weight:700;margin-bottom:4px}
+    .sp-desc{font-size:12px;color:var(--text-soft)}
+
+    /* CTA */
+    .cta-section{padding:96px 0;background:linear-gradient(135deg,var(--olive-dark) 0%,var(--olive) 100%);position:relative;overflow:hidden}
+    .cta-section::before{content:'';position:absolute;top:-40%;left:-10%;width:70%;height:200%;background:radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 60%)}
+    .cta-inner{text-align:center;position:relative;z-index:1}
+    .cta-inner h2{font-size:clamp(30px,4.5vw,52px);font-weight:900;color:#fff;letter-spacing:-1.5px;margin-bottom:14px;line-height:1.1}
+    .cta-inner h2 span{color:var(--gold-light)}
+    .cta-inner p{font-size:17px;color:rgba(255,255,255,.8);margin-bottom:36px}
+    .cta-search{display:flex;max-width:560px;margin:0 auto 14px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:50px;overflow:hidden;backdrop-filter:blur(10px);transition:var(--t)}
+    .cta-search:focus-within{border-color:var(--gold);background:rgba(255,255,255,.18)}
+    .cta-search .csi{padding:0 14px;font-size:18px;display:flex;align-items:center;flex-shrink:0}
+    .cta-search input{flex:1;border:none;outline:none;background:transparent;font-size:15px;color:#fff;padding:16px 0;font-family:inherit}
+    .cta-search input::placeholder{color:rgba(255,255,255,.5)}
+    .cta-search .go-btn{background:var(--gold);color:#fff;font-size:14px;font-weight:700;padding:11px 24px;border-radius:50px;margin:5px;border:none;cursor:pointer;white-space:nowrap}
+    .cta-note{font-size:13px;color:rgba(255,255,255,.55)}
+
+    /* FOOTER */
+    footer{background:var(--olive-dark);padding:56px 0 28px}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+    @media(max-width:760px){.footer-grid{grid-template-columns:1fr 1fr;gap:28px}}
+    .fb p{font-size:14px;color:rgba(255,255,255,.55);line-height:1.7;max-width:260px;margin-top:12px}
+    .fc-footer h4{font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+    .fc-footer ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+    .fc-footer ul li a{font-size:13px;color:rgba(255,255,255,.55);transition:var(--t)}
+    .fc-footer ul li a:hover{color:var(--gold-light)}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:8px}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container nav-inner">
+    <a href="olive-growth.html" class="nav-logo">
+      <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div>
+      Olive Growth
+    </a>
+    <ul class="nav-links">
+      <li><a href="olive-growth.html#features">Features</a></li>
+      <li><a href="case-studies.html">Case Studies</a></li>
+      <li><a href="features.html">Features</a></li>
+      <li><a href="olive-growth.html#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn-gold" onclick="document.getElementById('heroSearch').focus()">Get My Free AI Report</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow fade-up"><div class="dot"></div>Built for Dental Practices</div>
+        <h1 class="fade-up s1">The AI Growth System<br>Built for <em>Dental Practices.</em></h1>
+        <p class="hero-sub fade-up s2">Stop losing patients to the DSO down the street. Olive Growth automates your patient reactivation, Google rankings, and reputation — so your schedule stays full without lifting a finger.</p>
+        <div class="fade-up s3">
+          <div class="search-bar" id="heroSearchBar">
+            <span class="si">🦷</span>
+            <input type="text" id="heroSearch" placeholder="Search your dental practice name & city..."/>
+            <button class="go-btn" onclick="goToScan()">Get My Free Report →</button>
+          </div>
+          <p class="hero-note">✓ Free analysis &nbsp;·&nbsp; ✓ No credit card &nbsp;·&nbsp; ✓ Results in 45 seconds</p>
+        </div>
+      </div>
+      <div class="hero-right fade-up s2">
+        <div class="floating-notif">
+          <div class="notif-icon">💬</div>
+          <div>
+            <div class="notif-title">SMS Reactivation Sent</div>
+            <div class="notif-sub">247 lapsed patients notified · 38 responded in 2 hrs</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-title">Practice Dashboard — This Month</div>
+          <div class="stat-row">
+            <div class="sl"><span>📅</span> New appointments booked</div>
+            <div>
+              <div class="stat-val">+84</div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:84%"></div></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="sl"><span>⭐</span> Google rating</div>
+            <div>
+              <div class="stat-val">4.9 ★</div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:98%"></div></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="sl"><span>🔍</span> Google search rank</div>
+            <div>
+              <div class="stat-val">#2 local</div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:90%"></div></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="sl"><span>💰</span> Revenue added</div>
+            <div>
+              <div class="stat-val">+$41,200</div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:75%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-notif" style="animation-delay:1s">
+          <div class="notif-icon">⭐</div>
+          <div>
+            <div class="notif-title">New 5-Star Review</div>
+            <div class="notif-sub">"Best dental experience I've ever had!" — Sarah M.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="ti"><div class="d"></div>Patient Reactivation SMS</div>
+    <div class="ti"><div class="d"></div>Hygiene Recall Automation</div>
+    <div class="ti"><div class="d"></div>"Dentist Near Me" SEO</div>
+    <div class="ti"><div class="d"></div>Google Review Generation</div>
+    <div class="ti"><div class="d"></div>No-Show Reduction</div>
+    <div class="ti"><div class="d"></div>New Patient Acquisition</div>
+    <div class="ti"><div class="d"></div>Cosmetic Case Marketing</div>
+    <div class="ti"><div class="d"></div>DSO Competitor Defense</div>
+    <div class="ti"><div class="d"></div>Patient Reactivation SMS</div>
+    <div class="ti"><div class="d"></div>Hygiene Recall Automation</div>
+    <div class="ti"><div class="d"></div>"Dentist Near Me" SEO</div>
+    <div class="ti"><div class="d"></div>Google Review Generation</div>
+    <div class="ti"><div class="d"></div>No-Show Reduction</div>
+    <div class="ti"><div class="d"></div>New Patient Acquisition</div>
+    <div class="ti"><div class="d"></div>Cosmetic Case Marketing</div>
+    <div class="ti"><div class="d"></div>DSO Competitor Defense</div>
+  </div>
+</div>
+
+<!-- PAIN POINTS -->
+<section class="pain-section">
+  <div class="container">
+    <div class="pain-grid">
+      <div>
+        <div class="label-chip fade-up">🚨 The Problem</div>
+        <h2 class="h2 fade-up s1">DSOs are taking your patients.<br><em>Here's how to fight back.</em></h2>
+        <p style="font-size:17px;color:var(--text-mid);line-height:1.7;margin-top:18px;max-width:480px" class="fade-up s2">Corporate dental chains spend millions on AI marketing. Independent practices can now access the same technology — without the corporate overhead.</p>
+        <div style="margin-top:32px" class="fade-up s3">
+          <button class="btn-gold" onclick="document.getElementById('heroSearch').focus();window.scrollTo({top:0,behavior:'smooth'})">See How You Compare →</button>
+        </div>
+      </div>
+      <div class="pain-cards">
+        <div class="pain-card fade-up s1">
+          <div class="pi">💺</div>
+          <div>
+            <h4>Empty hygiene slots costing you $800/day</h4>
+            <p>Every open hygiene appointment is $200–$400 in lost production — plus the downstream restorative work you never see.</p>
+          </div>
+        </div>
+        <div class="pain-card fade-up s2">
+          <div class="pi">😴</div>
+          <div>
+            <h4>18-month lapsed patients never come back</h4>
+            <p>60% of patients who miss their 6-month recall don't return unless contacted. Most practices have 0 automated follow-up.</p>
+          </div>
+        </div>
+        <div class="pain-card fade-up s3">
+          <div class="pi">🔍</div>
+          <div>
+            <h4>Ranking below DSOs on Google Search</h4>
+            <p>"Dentist near me" drives 40% of new patient searches. If a corporate chain ranks above you, you're losing 3–5 patients a day.</p>
+          </div>
+        </div>
+        <div class="pain-card fade-up s4">
+          <div class="pi">📉</div>
+          <div>
+            <h4>Fewer reviews than your competitors</h4>
+            <p>Practices with 200+ Google reviews get 3x the clicks. DSOs have automated review funnels. You're still asking manually — or not at all.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DENTAL FEATURES -->
+<section class="features-section">
+  <div class="container">
+    <div class="features-header">
+      <div class="label-chip fade-up">⚡ Built for Dental</div>
+      <h2 class="h2 fade-up s1">Everything a dental practice needs<br><em>to grow without extra staff.</em></h2>
+    </div>
+    <div class="features-grid">
+      <div class="fc fade-up s1">
+        <div class="fi">📅</div>
+        <h3>Hygiene Recall Automation</h3>
+        <p>AI texts and emails patients at 4.5 months post-visit — before they're overdue. Reminds at 5, 5.5, and 6 months. Fills your hygiene calendar automatically.</p>
+        <span class="tag">Fills empty slots</span>
+      </div>
+      <div class="fc fade-up s2">
+        <div class="fi">💬</div>
+        <h3>Lapsed Patient Reactivation</h3>
+        <p>Personalized SMS campaigns to patients you haven't seen in 12–24 months. Average practices recover 30–50 patients per campaign within 72 hours.</p>
+        <span class="tag">Avg. 38 patients/campaign</span>
+      </div>
+      <div class="fc fade-up s3">
+        <div class="fi">⭐</div>
+        <h3>Google Review Engine</h3>
+        <p>Automatically texts happy patients post-appointment asking for a Google review. Our clients go from 3.8 to 4.9★ in under 6 months.</p>
+        <span class="tag">4.9★ average</span>
+      </div>
+      <div class="fc fade-up s1">
+        <div class="fi">🔍</div>
+        <h3>Dental SEO Blog Content</h3>
+        <p>4–8 monthly SEO articles targeting searches like "dental implants [city]", "Invisalign near me", "emergency dentist [city]". Written by AI, optimized by humans.</p>
+        <span class="tag">Rank on Google</span>
+      </div>
+      <div class="fc fade-up s2">
+        <div class="fi">🎯</div>
+        <h3>Cosmetic Case Retargeting</h3>
+        <p>Retarget website visitors who viewed implant, veneer, or whitening pages with targeted ads. Average 4.2x ROAS on cosmetic case campaigns.</p>
+        <span class="tag">4.2x ROAS</span>
+      </div>
+      <div class="fc fade-up s3">
+        <div class="fi">📵</div>
+        <h3>No-Show Reduction</h3>
+        <p>Automated confirmation sequences reduce no-shows by up to 40%. Text reminder 48hrs out, 24hrs out, and 2hrs before appointment.</p>
+        <span class="tag">–40% no-shows</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section class="before-after">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:52px">
+      <div class="label-chip fade-up">📊 Before vs. After</div>
+      <h2 class="h2 fade-up s1">What your practice looks like<br><em>with and without Olive Growth.</em></h2>
+    </div>
+    <div class="ba-grid">
+      <div class="ba-card ba-before fade-up s1">
+        <div class="ba-label">❌ Without Olive Growth</div>
+        <div class="ba-item">Empty hygiene slots every week costing $3k+/month</div>
+        <div class="ba-item">Lapsed patients never hear from you again</div>
+        <div class="ba-item">Ranking on page 2 or 3 of Google</div>
+        <div class="ba-item">15 Google reviews vs. DSO's 400+</div>
+        <div class="ba-item">No-show rate above 15%</div>
+        <div class="ba-item">New patients only from referrals and walk-ins</div>
+        <div class="ba-item">Paying $2k–5k/month to an agency with generic results</div>
+      </div>
+      <div class="ba-card ba-after fade-up s2">
+        <div class="ba-label">✅ With Olive Growth</div>
+        <div class="ba-item">Hygiene calendar 90%+ full with automated recall</div>
+        <div class="ba-item">30–50 lapsed patients reactivated per campaign</div>
+        <div class="ba-item">Top 3 Google ranking for your key local searches</div>
+        <div class="ba-item">200+ Google reviews in under 12 months</div>
+        <div class="ba-item">No-show rate drops to under 8%</div>
+        <div class="ba-item">Steady stream of new patients from SEO + ads</div>
+        <div class="ba-item">Full marketing engine for less than one hygienist's salary</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="ss fade-up s1">
+        <div class="n" data-target="43">0<span class="sx">+</span></div>
+        <div class="l">Average new patients per month</div>
+      </div>
+      <div class="ss fade-up s2">
+        <div class="n" data-target="40">0<span class="sx">%</span></div>
+        <div class="l">Reduction in no-shows</div>
+      </div>
+      <div class="ss fade-up s3">
+        <div class="n" data-target="4">0<span class="sx">.9★</span></div>
+        <div class="l">Average Google rating after 6 months</div>
+      </div>
+      <div class="ss fade-up s4">
+        <div class="n" data-target="52">$0<span class="sx">k</span></div>
+        <div class="l">Average added monthly revenue</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi-section">
+  <div class="container">
+    <div class="testi-header">
+      <div class="label-chip fade-up">💬 Dental Practices Love Us</div>
+      <h2 class="h2 fade-up s1">Real dentists. <em>Real results.</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="tc fade-up s1">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"We had <strong>62 lapsed patients</strong> book in the first month. My front desk couldn't believe it — they'd given up calling those people years ago."</p>
+        <div class="author">
+          <div class="av">DS</div>
+          <div><div class="an">Dr. David Shen, DDS</div><div class="ar">Shen Family Dentistry · Denver, CO</div></div>
+        </div>
+        <div class="result">📅 62 reactivated patients in month 1</div>
+      </div>
+      <div class="tc fade-up s2">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"We went from <strong>22 to 340 Google reviews</strong> in 8 months. New patients specifically say they chose us because of our reviews. It's changed our business."</p>
+        <div class="author">
+          <div class="av">AL</div>
+          <div><div class="an">Dr. Amanda Liu, DMD</div><div class="ar">Bright Smile Orthodontics · Phoenix, AZ</div></div>
+        </div>
+        <div class="result">⭐ 22 → 340 reviews in 8 months</div>
+      </div>
+      <div class="tc fade-up s3">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"The SEO blogs put us on page 1 for 'dental implants Scottsdale'. That single keyword drives <strong>8–12 new implant consultations</strong> a month now."</p>
+        <div class="author">
+          <div class="av">MR</div>
+          <div><div class="an">Dr. Marco Rodriguez, DDS</div><div class="ar">Scottsdale Implant Center · Scottsdale, AZ</div></div>
+        </div>
+        <div class="result">🔍 #1 Google for 14 dental keywords</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DENTAL SPECIALTIES WE SERVE -->
+<section class="specialties-section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px">
+      <div class="label-chip fade-up">🦷 All Dental Specialties</div>
+      <h2 class="h2 fade-up s1">We work with <em>every type</em> of dental practice.</h2>
+    </div>
+    <div class="sp-grid">
+      <div class="sp-card fade-up s1"><div class="sp-icon">🦷</div><div class="sp-name">General Dentistry</div><div class="sp-desc">Family practices & multi-doc offices</div></div>
+      <div class="sp-card fade-up s2"><div class="sp-icon">✨</div><div class="sp-name">Cosmetic Dentistry</div><div class="sp-desc">Veneers, whitening, smile makeovers</div></div>
+      <div class="sp-card fade-up s3"><div class="sp-icon">🦴</div><div class="sp-name">Oral Surgery</div><div class="sp-desc">Implants, extractions, bone grafting</div></div>
+      <div class="sp-card fade-up s4"><div class="sp-icon">🔲</div><div class="sp-name">Orthodontics</div><div class="sp-desc">Invisalign, braces, retainers</div></div>
+      <div class="sp-card fade-up s1"><div class="sp-icon">🛡️</div><div class="sp-name">Periodontics</div><div class="sp-desc">Gum disease, implant placement</div></div>
+      <div class="sp-card fade-up s2"><div class="sp-icon">🧒</div><div class="sp-name">Pediatric Dentistry</div><div class="sp-desc">Kids' dental, parent marketing</div></div>
+      <div class="sp-card fade-up s3"><div class="sp-icon">😴</div><div class="sp-name">Sleep Dentistry</div><div class="sp-desc">Sleep apnea, oral appliances</div></div>
+      <div class="sp-card fade-up s4"><div class="sp-icon">🏥</div><div class="sp-name">Multi-Location DSO</div><div class="sp-desc">Group practices & DSO groups</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="label-chip fade-up" style="background:rgba(255,255,255,.1);color:var(--gold-light);margin:0 auto 18px">🚀 Get Started Free</div>
+      <h2 class="fade-up s1">Find out exactly how many patients<br><span>you're leaving on the table.</span></h2>
+      <p class="fade-up s2">Free AI scan. No credit card. Results in 45 seconds.</p>
+      <div class="cta-search fade-up s3">
+        <span class="csi">🦷</span>
+        <input type="text" placeholder="Search your dental practice name & city..."/>
+        <button class="go-btn" onclick="window.location='ai-report.html'">Get My Free Report →</button>
+      </div>
+      <p class="cta-note fade-up s4">✓ Free &nbsp;·&nbsp; ✓ No contracts &nbsp;·&nbsp; ✓ HIPAA compliant</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="fb">
+        <div class="nav-logo" style="color:#fff;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800">
+          <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div>
+          Olive Growth
+        </div>
+        <p>The AI growth system built exclusively for dental practices. Grow on autopilot.</p>
+      </div>
+      <div class="fc-footer"><h4>Specialties</h4><ul><li><a href="dental-practices.html">Dental Practices</a></li><li><a href="#">Medical Spas</a></li><li><a href="#">Family Medicine</a></li><li><a href="#">Dermatology</a></li></ul></div>
+      <div class="fc-footer"><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="ai-report.html">AI Report</a></li><li><a href="olive-growth.html#pricing">Pricing</a></li><li><a href="case-studies.html">Case Studies</a></li></ul></div>
+      <div class="fc-footer"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Blog</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 Olive Growth. All rights reserved.</span><span>Built for dentists. Powered by AI.</span></div>
+  </div>
+</footer>
+
+<script>
+  // Scroll animations
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        e.target.classList.add('vis');
+        if(e.target.dataset.target) animCount(e.target);
+      }
+    });
+  }, {threshold:0.15});
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+  document.querySelectorAll('[data-target]').forEach(el => obs.observe(el));
+
+  function animCount(el) {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.querySelector('.sx')?.outerHTML || '';
+    const prefix = el.textContent.startsWith('$') ? '$' : '';
+    let cur = 0; const step = target / 60;
+    const iv = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.innerHTML = prefix + (Number.isInteger(target) ? Math.floor(cur) : cur.toFixed(1)) + suffix;
+      if(cur >= target) clearInterval(iv);
+    }, 20);
+  }
+
+  function goToScan() {
+    const val = document.getElementById('heroSearch').value.trim();
+    if(!val) { document.getElementById('heroSearch').focus(); return; }
+    window.location.href = 'ai-report.html?q=' + encodeURIComponent(val);
+  }
+
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.boxShadow = window.scrollY > 20 ? '0 4px 24px rgba(91,108,44,0.1)' : '';
+  });
+</script>
+</body>
+</html>

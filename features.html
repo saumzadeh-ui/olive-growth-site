@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Features — Olive Growth AI Platform</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --olive:#5B6C2C;--olive-light:#8A9A54;--olive-dark:#3D4A1A;
+      --cream:#FAF7EF;--cream-dark:#F2EBD9;--gold:#C9A84C;--gold-light:#E8CC80;
+      --text:#1C1C1C;--text-mid:#4A4A4A;--text-soft:#6E6E6E;
+      --border:rgba(91,108,44,0.15);--shadow:0 4px 24px rgba(91,108,44,0.12);
+      --shadow-lg:0 12px 48px rgba(91,108,44,0.18);--radius:12px;--radius-lg:20px;
+      --t:0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:var(--text);line-height:1.6;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;border:none;outline:none;font-family:inherit}
+    .container{max-width:1140px;margin:0 auto;padding:0 24px}
+    .btn-gold{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#fff;padding:14px 30px;border-radius:50px;font-size:15px;font-weight:700;transition:var(--t);border:none;cursor:pointer}
+    .btn-gold:hover{background:#b8960c;transform:translateY(-2px)}
+    .fade-up{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.vis{opacity:1;transform:translateY(0)}
+    .s1{transition-delay:.1s}.s2{transition-delay:.2s}.s3{transition-delay:.3s}.s4{transition-delay:.4s}
+    .label-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(91,108,44,.08);color:var(--olive);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:16px}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--olive)}
+    .logo-icon{width:34px;height:34px;border-radius:9px;background:var(--olive);display:flex;align-items:center;justify-content:center}
+    .logo-icon svg{fill:#fff}
+    .nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+    .nav-links a{font-size:14px;font-weight:500;color:var(--text-mid);transition:var(--t)}
+    .nav-links a:hover,.nav-links a.active{color:var(--olive)}
+    .nav-cta .btn-gold{padding:10px 20px;font-size:14px}
+    @media(max-width:880px){.nav-links{display:none}}
+
+    /* HERO */
+    .hero{padding:120px 0 72px;background:var(--cream);text-align:center;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;top:-20%;right:-10%;width:50%;height:130%;background:radial-gradient(circle,rgba(91,108,44,.06) 0%,transparent 65%);pointer-events:none}
+    .hero h1{font-size:clamp(34px,5vw,62px);font-weight:900;letter-spacing:-2px;line-height:1.05;margin-bottom:18px}
+    .hero h1 em{color:var(--olive);font-style:normal}
+    .hero p{font-size:18px;color:var(--text-mid);max-width:580px;margin:0 auto 40px;line-height:1.7}
+    .hero-badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .hb{background:#fff;border:1px solid var(--border);border-radius:50px;padding:8px 18px;font-size:13px;font-weight:700;color:var(--text-mid);display:flex;align-items:center;gap:6px}
+    .hb .hbi{color:var(--olive)}
+
+    /* TAB NAV */
+    .tabs-section{position:sticky;top:70px;z-index:800;background:#fff;border-bottom:1px solid var(--border);padding:0}
+    .tabs-inner{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+    .tabs-inner::-webkit-scrollbar{display:none}
+    .tab-btn{
+      padding:18px 24px;font-size:14px;font-weight:700;color:var(--text-soft);
+      background:none;border:none;border-bottom:3px solid transparent;
+      white-space:nowrap;cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:8px;
+    }
+    .tab-btn:hover{color:var(--olive)}
+    .tab-btn.active{color:var(--olive);border-bottom-color:var(--olive)}
+
+    /* TAB PANELS */
+    .tab-panel{display:none;padding:72px 0}
+    .tab-panel.active{display:block}
+
+    /* Feature layout inside a panel */
+    .panel-hero{margin-bottom:64px}
+    .ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+    @media(max-width:820px){.ph-grid{grid-template-columns:1fr}}
+    .ph-label{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--olive);margin-bottom:14px}
+    .ph-title{font-size:clamp(28px,3.5vw,42px);font-weight:900;letter-spacing:-1px;line-height:1.1;margin-bottom:16px}
+    .ph-title em{color:var(--olive);font-style:normal}
+    .ph-desc{font-size:16px;color:var(--text-mid);line-height:1.7;margin-bottom:28px}
+    .ph-checks{display:flex;flex-direction:column;gap:12px}
+    .ph-check{display:flex;align-items:flex-start;gap:10px;font-size:15px;color:var(--text-mid)}
+    .ph-check .ck{width:22px;height:22px;border-radius:50%;background:rgba(91,108,44,.1);color:var(--olive);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+
+    /* Mock UI panels */
+    .mock-ui{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-lg);padding:0;overflow:hidden;box-shadow:var(--shadow-lg)}
+    .mock-bar{background:var(--olive-dark);padding:14px 18px;display:flex;align-items:center;gap:8px}
+    .mock-dot{width:10px;height:10px;border-radius:50%}
+    .mock-bar .mock-title{font-size:13px;font-weight:700;color:rgba(255,255,255,.7);margin-left:8px}
+    .mock-body{padding:20px}
+    .mock-msg-row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-end}
+    .mock-msg-row.sent{flex-direction:row-reverse}
+    .mock-bubble{max-width:75%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.5}
+    .mock-bubble.received{background:#fff;border-bottom-left-radius:4px;border:1px solid var(--border)}
+    .mock-bubble.sent{background:var(--olive);color:#fff;border-bottom-right-radius:4px}
+    .mock-bubble .status{font-size:11px;opacity:.6;margin-top:4px}
+    .mock-avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+
+    /* Feature sub-grid */
+    .feat-sub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+    @media(max-width:860px){.feat-sub-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:580px){.feat-sub-grid{grid-template-columns:1fr}}
+    .fs-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;transition:var(--t)}
+    .fs-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+    .fs-icon{font-size:26px;margin-bottom:12px}
+    .fs-card h4{font-size:15px;font-weight:800;margin-bottom:6px}
+    .fs-card p{font-size:13px;color:var(--text-mid);line-height:1.6}
+    .fs-tag{display:inline-block;margin-top:10px;background:rgba(91,108,44,.08);color:var(--olive);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+
+    /* Metrics row */
+    .metrics-row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:48px}
+    .mr-stat{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;flex:1;min-width:160px}
+    .mr-num{font-size:36px;font-weight:900;color:var(--olive);letter-spacing:-1px;line-height:1}
+    .mr-label{font-size:13px;color:var(--text-soft);margin-top:4px}
+
+    /* SEO mock */
+    .seo-rank-list{display:flex;flex-direction:column;gap:10px}
+    .seo-rank-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+    .rank-num{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0}
+    .rank-1{background:var(--gold);color:#fff}
+    .rank-2{background:#E5E7EB;color:var(--text-mid)}
+    .rank-3{background:#E5E7EB;color:var(--text-mid)}
+    .rank-info .ri-title{font-size:14px;font-weight:700;color:#4285F4}
+    .rank-info .ri-url{font-size:12px;color:#16a34a;margin-bottom:2px}
+    .rank-info .ri-desc{font-size:12px;color:var(--text-soft)}
+    .rank-badge{margin-left:auto;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;white-space:nowrap}
+    .rb-you{background:rgba(91,108,44,.1);color:var(--olive)}
+    .rb-comp{background:rgba(220,38,38,.08);color:#dc2626}
+
+    /* Analytics mock */
+    .chart-area{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px}
+    .ca-bar{flex:1;border-radius:5px 5px 0 0;background:linear-gradient(to top,var(--olive),var(--olive-light));opacity:.7;min-height:8px}
+    .ca-bar.highlight{opacity:1}
+    .ca-bar.gold-bar{background:linear-gradient(to top,var(--gold),var(--gold-light))}
+    .chart-labels{display:flex;gap:6px;padding:0 4px;margin-top:6px}
+    .cl{flex:1;text-align:center;font-size:10px;color:var(--text-soft)}
+
+    /* COMPARISON TABLE */
+    .comparison-section{padding:72px 0;background:var(--cream)}
+    .comp-table{width:100%;border-collapse:collapse;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+    .comp-table th{padding:18px 20px;text-align:left;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:var(--olive-dark);color:#fff}
+    .comp-table th:not(:first-child){text-align:center}
+    .comp-table td{padding:16px 20px;font-size:14px;border-bottom:1px solid rgba(91,108,44,.08);background:#fff}
+    .comp-table td:not(:first-child){text-align:center;font-weight:700}
+    .comp-table tr:last-child td{border-bottom:none}
+    .comp-table tr:hover td{background:var(--cream)}
+    .comp-table .ct-feature{font-weight:600;color:var(--text)}
+    .c-yes{color:#16a34a}.c-no{color:#dc2626}.c-partial{color:#d97706}
+    .col-olive th:nth-child(2){background:var(--olive)} .col-olive td:nth-child(2){background:rgba(91,108,44,.04);font-weight:800;color:var(--olive)}
+
+    /* CTA */
+    .cta-section{padding:80px 0;background:linear-gradient(135deg,var(--olive-dark),var(--olive))}
+    .cta-inner{text-align:center}
+    .cta-inner h2{font-size:clamp(28px,4vw,48px);font-weight:900;color:#fff;letter-spacing:-1.5px;margin-bottom:14px;line-height:1.1}
+    .cta-inner h2 span{color:var(--gold-light)}
+    .cta-inner p{font-size:16px;color:rgba(255,255,255,.75);margin-bottom:32px}
+
+    /* FOOTER */
+    footer{background:var(--olive-dark);padding:40px 0 24px}
+    .footer-bottom{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:8px}
+    .footer-links{display:flex;gap:20px;flex-wrap:wrap}
+    .footer-links a{font-size:13px;color:rgba(255,255,255,.5);transition:var(--t)}
+    .footer-links a:hover{color:var(--gold-light)}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container nav-inner">
+    <a href="olive-growth.html" class="nav-logo">
+      <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div>
+      Olive Growth
+    </a>
+    <ul class="nav-links">
+      <li><a href="features.html" class="active">Features</a></li>
+      <li><a href="case-studies.html">Case Studies</a></li>
+      <li><a href="ai-report.html">AI Report</a></li>
+      <li><a href="olive-growth.html#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn-gold" onclick="window.location='ai-report.html'">Get My Free AI Report</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="label-chip fade-up">⚡ Full Platform Overview</div>
+    <h1 class="fade-up s1">Everything you need.<br><em>Nothing you don't.</em></h1>
+    <p class="fade-up s2">One AI-powered platform replacing your SEO agency, email tool, SMS platform, reputation manager, and ad agency — for less than any one of them costs alone.</p>
+    <div class="hero-badges fade-up s3">
+      <div class="hb"><span class="hbi">💬</span> SMS & Email</div>
+      <div class="hb"><span class="hbi">🔍</span> SEO Content</div>
+      <div class="hb"><span class="hbi">🌐</span> Website</div>
+      <div class="hb"><span class="hbi">🎯</span> Ads & Retargeting</div>
+      <div class="hb"><span class="hbi">📊</span> Analytics</div>
+    </div>
+  </div>
+</section>
+
+<!-- STICKY TABS -->
+<div class="tabs-section">
+  <div class="container">
+    <div class="tabs-inner">
+      <button class="tab-btn active" onclick="showTab('sms',this)">💬 SMS & Email</button>
+      <button class="tab-btn" onclick="showTab('seo',this)">🔍 SEO & Content</button>
+      <button class="tab-btn" onclick="showTab('website',this)">🌐 Website</button>
+      <button class="tab-btn" onclick="showTab('ads',this)">🎯 Ads & Retargeting</button>
+      <button class="tab-btn" onclick="showTab('analytics',this)">📊 Analytics</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: SMS & EMAIL ══ -->
+<div class="tab-panel active" id="tab-sms">
+  <div class="container">
+
+    <div class="metrics-row fade-up">
+      <div class="mr-stat"><div class="mr-num">38%</div><div class="mr-label">Average email open rate</div></div>
+      <div class="mr-stat"><div class="mr-num">72h</div><div class="mr-label">First responses from SMS</div></div>
+      <div class="mr-stat"><div class="mr-num">30–50</div><div class="mr-label">Patients per reactivation campaign</div></div>
+      <div class="mr-stat"><div class="mr-num">24/7</div><div class="mr-label">Campaigns run while you sleep</div></div>
+    </div>
+
+    <div class="panel-hero">
+      <div class="ph-grid">
+        <div>
+          <div class="ph-label">SMS & Email Automation</div>
+          <h2 class="ph-title">Automated patient communication that <em>actually works.</em></h2>
+          <p class="ph-desc">Every SMS and email sequence is written by AI trained specifically on healthcare marketing — then reviewed by our clinical communication specialists. HIPAA-compliant. High-converting. Runs on autopilot.</p>
+          <div class="ph-checks">
+            <div class="ph-check"><div class="ck">✓</div>Lapsed patient reactivation sequences</div>
+            <div class="ph-check"><div class="ck">✓</div>Hygiene recall reminders at 4.5, 5, and 5.5 months</div>
+            <div class="ph-check"><div class="ck">✓</div>Appointment confirmation & no-show prevention</div>
+            <div class="ph-check"><div class="ck">✓</div>Post-visit follow-up & review requests</div>
+            <div class="ph-check"><div class="ck">✓</div>Seasonal promotions & membership campaigns</div>
+            <div class="ph-check"><div class="ck">✓</div>HIPAA-compliant at every step</div>
+          </div>
+        </div>
+        <div>
+          <!-- SMS Mock UI -->
+          <div class="mock-ui fade-up s2">
+            <div class="mock-bar">
+              <div class="mock-dot" style="background:#FF5F57"></div>
+              <div class="mock-dot" style="background:#FEBC2E"></div>
+              <div class="mock-dot" style="background:#28C840"></div>
+              <span class="mock-title">AI SMS Campaign — Lapsed Patients</span>
+            </div>
+            <div class="mock-body">
+              <div style="font-size:12px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">Automated sequence · 847 patients · Sending now</div>
+              <div class="mock-msg-row">
+                <div class="mock-avatar" style="background:#5B6C2C">OG</div>
+                <div class="mock-bubble received">Hi Sarah! It's been a while since your last visit at Smile Studio. We miss you! We have openings this week — want to get back on track? Reply YES to book or call us at (555) 234-5678 🦷<div class="status">Olive Growth Automation · 9:02 AM</div></div>
+              </div>
+              <div class="mock-msg-row sent">
+                <div class="mock-avatar" style="background:#4285F4">S</div>
+                <div class="mock-bubble sent">YES please! Tuesday works for me<div class="status">Sarah M. · 9:47 AM ✓✓</div></div>
+              </div>
+              <div class="mock-msg-row">
+                <div class="mock-avatar" style="background:#5B6C2C">OG</div>
+                <div class="mock-bubble received">Perfect! I've sent a booking link to your email. See you Tuesday at 10am. 😊 Reply STOP to unsubscribe.</div>
+              </div>
+              <div style="margin-top:14px;padding:12px 14px;background:rgba(91,108,44,.06);border-radius:10px;font-size:13px">
+                <div style="font-weight:700;color:var(--olive);margin-bottom:6px">Campaign Results (Live)</div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-mid)"><span>Delivered</span><span style="font-weight:700;color:var(--text)">847 / 847</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-mid);margin-top:4px"><span>Responded YES</span><span style="font-weight:700;color:#16a34a">+38 in first 2hrs</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-sub-grid">
+      <div class="fs-card fade-up s1"><div class="fs-icon">🔄</div><h4>Reactivation Campaigns</h4><p>Segment patients by last visit date and send personalized outreach at 6, 12, and 18-month marks automatically.</p><span class="fs-tag">Avg. 38 patients/campaign</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">📅</div><h4>Hygiene Recall</h4><p>AI sends reminders at exactly the right time — 6-month recall starts at 4.5 months so patients book before they lapse.</p><span class="fs-tag">Fills hygiene books</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">📵</div><h4>No-Show Prevention</h4><p>48-hour, 24-hour, and 2-hour confirmation texts reduce no-shows by up to 40% on average.</p><span class="fs-tag">–40% no-shows</span></div>
+      <div class="fs-card fade-up s1"><div class="fs-icon">✉️</div><h4>Email Nurture Flows</h4><p>Welcome sequences for new patients, seasonal campaigns, membership offers, and cosmetic upsell flows.</p><span class="fs-tag">38% avg open rate</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">⭐</div><h4>Review Request Automation</h4><p>Happy patients get a text 2 hours post-appointment asking for a Google review. Discreet, effective, compliant.</p><span class="fs-tag">4.9★ avg outcome</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">🛡️</div><h4>HIPAA Compliance</h4><p>Every message template is reviewed by our compliance team. No PHI in outbound communications. BAA available.</p><span class="fs-tag">HIPAA compliant</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TAB: SEO & CONTENT ══ -->
+<div class="tab-panel" id="tab-seo">
+  <div class="container">
+
+    <div class="metrics-row fade-up">
+      <div class="mr-stat"><div class="mr-num">#1</div><div class="mr-label">Google ranking for 14 dental keywords avg.</div></div>
+      <div class="mr-stat"><div class="mr-num">4–8</div><div class="mr-label">SEO blog posts per month</div></div>
+      <div class="mr-stat"><div class="mr-num">60–120</div><div class="mr-label">Days to meaningful ranking lift</div></div>
+      <div class="mr-stat"><div class="mr-num">40+</div><div class="mr-label">Inbound leads/month from SEO alone</div></div>
+    </div>
+
+    <div class="panel-hero">
+      <div class="ph-grid">
+        <div>
+          <div class="ph-label">SEO & Content</div>
+          <h2 class="ph-title">Rank on Google for the searches that <em>drive patients.</em></h2>
+          <p class="ph-desc">Our AI writes monthly blog content targeting the high-intent local searches your potential patients are making right now — "dental implants [city]", "Botox near me", "best medspa for [treatment]". Then our SEO specialists optimize and publish it on your site.</p>
+          <div class="ph-checks">
+            <div class="ph-check"><div class="ck">✓</div>4–8 SEO-optimized blog posts per month</div>
+            <div class="ph-check"><div class="ck">✓</div>Local keyword research specific to your market</div>
+            <div class="ph-check"><div class="ck">✓</div>Google Business Profile optimization & management</div>
+            <div class="ph-check"><div class="ck">✓</div>Technical SEO audits and fixes</div>
+            <div class="ph-check"><div class="ck">✓</div>Monthly ranking reports with progress tracking</div>
+          </div>
+        </div>
+        <div>
+          <!-- SEO Mock UI -->
+          <div class="mock-ui fade-up s2">
+            <div class="mock-bar">
+              <div class="mock-dot" style="background:#FF5F57"></div>
+              <div class="mock-dot" style="background:#FEBC2E"></div>
+              <div class="mock-dot" style="background:#28C840"></div>
+              <span class="mock-title">Google Search Rankings — Your Practice</span>
+            </div>
+            <div class="mock-body">
+              <div class="seo-rank-list">
+                <div class="seo-rank-item">
+                  <div class="rank-num rank-1">1</div>
+                  <div class="rank-info">
+                    <div class="ri-url">yourpractice.com › dental-implants-austin</div>
+                    <div class="ri-title">Dental Implants Austin TX — Best Implant Dentist</div>
+                    <div class="ri-desc">Get affordable dental implants at our Austin office. Free consultation...</div>
+                  </div>
+                  <div class="rank-badge rb-you">YOU</div>
+                </div>
+                <div class="seo-rank-item" style="opacity:.65">
+                  <div class="rank-num rank-2">2</div>
+                  <div class="rank-info">
+                    <div class="ri-url">competitordental.com</div>
+                    <div class="ri-title">Austin Dental Implants | Competitor Dental</div>
+                    <div class="ri-desc">We offer implant solutions for all patients...</div>
+                  </div>
+                  <div class="rank-badge rb-comp">COMP</div>
+                </div>
+                <div class="seo-rank-item" style="opacity:.5">
+                  <div class="rank-num rank-3">3</div>
+                  <div class="rank-info">
+                    <div class="ri-url">bigdsogroup.com</div>
+                    <div class="ri-title">Dental Implants Near Me — DSO Group Austin</div>
+                    <div class="ri-desc">Over 50 locations offering implants...</div>
+                  </div>
+                  <div class="rank-badge rb-comp">COMP</div>
+                </div>
+              </div>
+              <div style="margin-top:14px;background:rgba(91,108,44,.06);border-radius:10px;padding:12px 14px;font-size:13px">
+                <div style="font-weight:700;color:var(--olive);margin-bottom:4px">📈 Ranking up from #7 → #1 in 94 days</div>
+                <div style="color:var(--text-mid)">Estimated +12 new implant consultations/month from this keyword alone</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-sub-grid">
+      <div class="fs-card fade-up s1"><div class="fs-icon">✍️</div><h4>AI Blog Content</h4><p>Monthly articles targeting "dentist near me", "Botox [city]", and specialty keywords. Written by AI, optimized by SEO specialists.</p><span class="fs-tag">Published monthly</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">🗺️</div><h4>Local SEO</h4><p>Google Business Profile management, local citation building, and Google Maps optimization to rank in the local 3-pack.</p><span class="fs-tag">Local 3-pack focus</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">🔗</div><h4>Technical SEO</h4><p>Site speed, mobile optimization, schema markup, and crawlability audits — the behind-the-scenes factors Google rewards.</p><span class="fs-tag">Monthly audits</span></div>
+      <div class="fs-card fade-up s1"><div class="fs-icon">🔑</div><h4>Keyword Research</h4><p>Full local keyword map for your specialty and city — ranked by search volume, competition, and patient intent signals.</p><span class="fs-tag">Market-specific</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">📊</div><h4>Ranking Reports</h4><p>Monthly PDF reports showing your keyword rankings, organic traffic trends, and comparisons vs. local competitors.</p><span class="fs-tag">Every month</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">🏢</div><h4>GBP Optimization</h4><p>Weekly posts, Q&A management, photo uploads, and service updates on your Google Business Profile to boost local authority.</p><span class="fs-tag">Weekly updates</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TAB: WEBSITE ══ -->
+<div class="tab-panel" id="tab-website">
+  <div class="container">
+
+    <div class="panel-hero">
+      <div class="ph-grid">
+        <div>
+          <div class="ph-label">Website Management</div>
+          <h2 class="ph-title">A website that <em>converts visitors</em> into booked patients.</h2>
+          <p class="ph-desc">Most practice websites are digital brochures. Ours are patient conversion engines. We continuously update, optimize, and A/B test your site so it turns searchers into appointments around the clock.</p>
+          <div class="ph-checks">
+            <div class="ph-check"><div class="ck">✓</div>Monthly website updates and content refreshes</div>
+            <div class="ph-check"><div class="ck">✓</div>Service page creation for new treatments</div>
+            <div class="ph-check"><div class="ck">✓</div>Landing pages for ad campaigns</div>
+            <div class="ph-check"><div class="ck">✓</div>Mobile speed optimization</div>
+            <div class="ph-check"><div class="ck">✓</div>Conversion rate optimization (CTA testing)</div>
+            <div class="ph-check"><div class="ck">✓</div>Full website redesign available on Scale plan</div>
+          </div>
+        </div>
+        <div>
+          <div class="mock-ui fade-up s2">
+            <div class="mock-bar">
+              <div class="mock-dot" style="background:#FF5F57"></div>
+              <div class="mock-dot" style="background:#FEBC2E"></div>
+              <div class="mock-dot" style="background:#28C840"></div>
+              <span class="mock-title">Website Performance Dashboard</span>
+            </div>
+            <div class="mock-body" style="display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--cream);border-radius:10px">
+                <span style="font-size:13px;font-weight:600">📱 Mobile Speed Score</span>
+                <span style="font-size:18px;font-weight:900;color:#16a34a">94/100</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--cream);border-radius:10px">
+                <span style="font-size:13px;font-weight:600">🎯 Visitor → Lead Rate</span>
+                <span style="font-size:18px;font-weight:900;color:var(--olive)">8.4%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--cream);border-radius:10px">
+                <span style="font-size:13px;font-weight:600">📅 Online Bookings This Month</span>
+                <span style="font-size:18px;font-weight:900;color:var(--olive)">+84</span>
+              </div>
+              <div style="padding:12px 14px;background:rgba(201,168,76,.1);border-radius:10px;border-left:3px solid var(--gold)">
+                <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px">💡 Optimization Alert</div>
+                <div style="font-size:13px;color:var(--text-mid)">New service page published: "Invisalign in Austin" — targeting 2,400 monthly searches</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-sub-grid">
+      <div class="fs-card fade-up s1"><div class="fs-icon">🖥️</div><h4>Monthly Updates</h4><p>New service pages, team bios, before/after galleries, and seasonal content — published monthly without you asking.</p><span class="fs-tag">Done-for-you</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">📐</div><h4>Landing Pages</h4><p>High-converting campaign landing pages for Invisalign, implants, Botox, and more — built and A/B tested for maximum conversions.</p><span class="fs-tag">For every campaign</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">⚡</div><h4>Speed Optimization</h4><p>Google ranks fast mobile sites higher. We keep your Core Web Vitals scores in the green to protect and boost your SEO.</p><span class="fs-tag">Monthly audits</span></div>
+      <div class="fs-card fade-up s1"><div class="fs-icon">🏗️</div><h4>Full Redesigns</h4><p>On the Scale plan, we'll redesign your entire website from the ground up — modern, fast, HIPAA-friendly, and conversion-optimized.</p><span class="fs-tag">Scale plan</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">🧪</div><h4>CTA Testing</h4><p>We A/B test your booking buttons, headlines, and forms to continuously improve your visitor-to-patient conversion rate.</p><span class="fs-tag">Ongoing</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">🔒</div><h4>Security & Hosting</h4><p>SSL certificates, uptime monitoring, HIPAA-friendly hosting recommendations, and security updates managed for you.</p><span class="fs-tag">Always on</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TAB: ADS ══ -->
+<div class="tab-panel" id="tab-ads">
+  <div class="container">
+
+    <div class="metrics-row fade-up">
+      <div class="mr-stat"><div class="mr-num">3.2x</div><div class="mr-label">Average ROAS across all practices</div></div>
+      <div class="mr-stat"><div class="mr-num">Meta</div><div class="mr-label">+ Google + Instagram covered</div></div>
+      <div class="mr-stat"><div class="mr-num">4.2x</div><div class="mr-label">ROAS on cosmetic case campaigns</div></div>
+      <div class="mr-stat"><div class="mr-num">90 days</div><div class="mr-label">To optimized, profitable campaigns</div></div>
+    </div>
+
+    <div class="panel-hero">
+      <div class="ph-grid">
+        <div>
+          <div class="ph-label">Ads & Retargeting</div>
+          <h2 class="ph-title">Ads that <em>retarget patients</em> who almost booked.</h2>
+          <p class="ph-desc">80% of website visitors leave without booking. Our retargeting system follows them on Google and Meta with relevant ads for the specific service they looked at — and brings them back. We also run new patient acquisition campaigns targeted by zip code, age, and healthcare intent signals.</p>
+          <div class="ph-checks">
+            <div class="ph-check"><div class="ck">✓</div>Google Ads (Search + Display + YouTube)</div>
+            <div class="ph-check"><div class="ck">✓</div>Meta Ads (Facebook + Instagram)</div>
+            <div class="ph-check"><div class="ck">✓</div>Service-specific retargeting (Botox, implants, etc.)</div>
+            <div class="ph-check"><div class="ck">✓</div>Lapsed patient lookalike audiences</div>
+            <div class="ph-check"><div class="ck">✓</div>Monthly creative refresh to prevent ad fatigue</div>
+          </div>
+        </div>
+        <div>
+          <div class="mock-ui fade-up s2">
+            <div class="mock-bar">
+              <div class="mock-dot" style="background:#FF5F57"></div>
+              <div class="mock-dot" style="background:#FEBC2E"></div>
+              <div class="mock-dot" style="background:#28C840"></div>
+              <span class="mock-title">Active Campaigns — This Month</span>
+            </div>
+            <div class="mock-body" style="display:flex;flex-direction:column;gap:10px">
+              <div style="background:var(--cream);border-radius:10px;padding:14px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:700">Dental Implants — Google Search</span><span style="font-size:12px;background:rgba(34,197,94,.1);color:#16a34a;padding:2px 8px;border-radius:10px;font-weight:700">LIVE</span></div>
+                <div style="display:flex;gap:16px;font-size:12px;color:var(--text-soft)"><span>Spend: $840</span><span>Leads: 24</span><span style="color:var(--olive);font-weight:700">ROAS: 4.8x</span></div>
+              </div>
+              <div style="background:var(--cream);border-radius:10px;padding:14px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:700">Botox Retargeting — Meta</span><span style="font-size:12px;background:rgba(34,197,94,.1);color:#16a34a;padding:2px 8px;border-radius:10px;font-weight:700">LIVE</span></div>
+                <div style="display:flex;gap:16px;font-size:12px;color:var(--text-soft)"><span>Spend: $420</span><span>Leads: 18</span><span style="color:var(--olive);font-weight:700">ROAS: 3.6x</span></div>
+              </div>
+              <div style="background:var(--cream);border-radius:10px;padding:14px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:700">New Patient — Instagram</span><span style="font-size:12px;background:rgba(34,197,94,.1);color:#16a34a;padding:2px 8px;border-radius:10px;font-weight:700">LIVE</span></div>
+                <div style="display:flex;gap:16px;font-size:12px;color:var(--text-soft)"><span>Spend: $360</span><span>Leads: 31</span><span style="color:var(--olive);font-weight:700">ROAS: 2.9x</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-sub-grid">
+      <div class="fs-card fade-up s1"><div class="fs-icon">🔁</div><h4>Service Retargeting</h4><p>Visitors who viewed your Botox, implant, or whitening pages see relevant ads until they book. Average 38% return rate.</p><span class="fs-tag">38% return rate</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">🎯</div><h4>New Patient Acquisition</h4><p>Zip-code targeted Google and Meta campaigns for new patients by specialty — priced, targeted, and optimized for healthcare.</p><span class="fs-tag">ZIP code targeted</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">👥</div><h4>Lookalike Audiences</h4><p>Build audiences that look like your best patients — high-LTV, high-case-acceptance — and serve ads to similar people in your area.</p><span class="fs-tag">Smart targeting</span></div>
+      <div class="fs-card fade-up s1"><div class="fs-icon">🎨</div><h4>Ad Creative</h4><p>We write, design, and produce your ad creative — static, video, carousel — and refresh monthly to prevent ad fatigue.</p><span class="fs-tag">Done-for-you</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">📈</div><h4>Campaign Optimization</h4><p>Weekly bid adjustments, A/B creative testing, and audience refinement to continuously improve ROAS over time.</p><span class="fs-tag">Weekly tuning</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">📋</div><h4>Monthly Ad Reports</h4><p>Clear, jargon-free monthly reports showing spend, leads, cost-per-lead, and estimated ROAS for every active campaign.</p><span class="fs-tag">Monthly reporting</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TAB: ANALYTICS ══ -->
+<div class="tab-panel" id="tab-analytics">
+  <div class="container">
+
+    <div class="panel-hero">
+      <div class="ph-grid">
+        <div>
+          <div class="ph-label">Analytics & Reporting</div>
+          <h2 class="ph-title">Know exactly what's working — <em>in plain English.</em></h2>
+          <p class="ph-desc">No vanity metrics. No confusing dashboards. Every month you get a clear report showing what changed, what grew, what your competition is doing, and what we're doing next — in language that makes sense to a practice owner, not a marketer.</p>
+          <div class="ph-checks">
+            <div class="ph-check"><div class="ck">✓</div>Monthly growth reports in plain language</div>
+            <div class="ph-check"><div class="ck">✓</div>Patient acquisition tracking by channel</div>
+            <div class="ph-check"><div class="ck">✓</div>SEO ranking progress by keyword</div>
+            <div class="ph-check"><div class="ck">✓</div>Review velocity and sentiment trends</div>
+            <div class="ph-check"><div class="ck">✓</div>Revenue attribution where possible</div>
+            <div class="ph-check"><div class="ck">✓</div>Competitor benchmarking every quarter</div>
+          </div>
+        </div>
+        <div>
+          <div class="mock-ui fade-up s2">
+            <div class="mock-bar">
+              <div class="mock-dot" style="background:#FF5F57"></div>
+              <div class="mock-dot" style="background:#FEBC2E"></div>
+              <div class="mock-dot" style="background:#28C840"></div>
+              <span class="mock-title">Monthly Growth Report — May 2025</span>
+            </div>
+            <div class="mock-body">
+              <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:14px">📈 This was your best month yet.</div>
+              <div class="chart-area">
+                <div class="ca-bar" style="height:30%"></div>
+                <div class="ca-bar" style="height:38%"></div>
+                <div class="ca-bar" style="height:35%"></div>
+                <div class="ca-bar" style="height:52%"></div>
+                <div class="ca-bar" style="height:60%"></div>
+                <div class="ca-bar" style="height:55%"></div>
+                <div class="ca-bar gold-bar highlight" style="height:88%"></div>
+              </div>
+              <div class="chart-labels">
+                <div class="cl">Nov</div><div class="cl">Dec</div><div class="cl">Jan</div>
+                <div class="cl">Feb</div><div class="cl">Mar</div><div class="cl">Apr</div>
+                <div class="cl" style="color:var(--olive);font-weight:700">May</div>
+              </div>
+              <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 10px;background:var(--cream);border-radius:8px"><span>New patients from SEO</span><span style="font-weight:800;color:var(--olive)">+34</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 10px;background:var(--cream);border-radius:8px"><span>Reactivations from SMS</span><span style="font-weight:800;color:var(--olive)">+28</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 10px;background:var(--cream);border-radius:8px"><span>New Google reviews</span><span style="font-weight:800;color:#F59E0B">+47 ★★★★★</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-sub-grid">
+      <div class="fs-card fade-up s1"><div class="fs-icon">📄</div><h4>Monthly PDF Reports</h4><p>Clear, visual monthly reports showing every key metric — no login required. Emailed directly to you on the 1st of each month.</p><span class="fs-tag">Emailed monthly</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">🔍</div><h4>SEO Ranking Tracker</h4><p>See every keyword position, movement, and new rankings acquired — compared against your local competitors.</p><span class="fs-tag">Weekly updates</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">👥</div><h4>Competitor Intelligence</h4><p>Quarterly benchmarking showing how your SEO, reviews, ads, and website compare to your top 3 local competitors.</p><span class="fs-tag">Quarterly</span></div>
+      <div class="fs-card fade-up s1"><div class="fs-icon">💬</div><h4>Campaign Performance</h4><p>Every SMS and email campaign tracked for delivery, open rate, response rate, and attributed appointments booked.</p><span class="fs-tag">Per campaign</span></div>
+      <div class="fs-card fade-up s2"><div class="fs-icon">⭐</div><h4>Review Analytics</h4><p>Review velocity trends, sentiment analysis, keyword themes in reviews, and your response rate score vs. competitors.</p><span class="fs-tag">Real-time</span></div>
+      <div class="fs-card fade-up s3"><div class="fs-icon">📞</div><h4>Strategy Calls</h4><p>Bi-weekly or weekly calls with your account manager to review results, adjust strategy, and plan upcoming campaigns.</p><span class="fs-tag">Growth plan included</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ COMPARISON TABLE ══ -->
+<section class="comparison-section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:44px">
+      <div class="label-chip fade-up">📊 Comparison</div>
+      <h2 style="font-size:clamp(26px,3.5vw,40px);font-weight:900;letter-spacing:-1px" class="fade-up s1">Olive Growth vs. the alternatives.</h2>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="comp-table col-olive fade-up s1">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>🌿 Olive Growth</th>
+            <th>Generic Agency</th>
+            <th>DIY Tools</th>
+            <th>Nothing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="ct-feature">Healthcare-specific expertise</td><td class="c-yes">✓ Built for it</td><td class="c-no">✗ Generic</td><td class="c-no">✗</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">SMS reactivation automation</td><td class="c-yes">✓ Automated</td><td class="c-partial">± Manual</td><td class="c-partial">± DIY setup</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">Email nurture flows</td><td class="c-yes">✓ Done-for-you</td><td class="c-partial">± Extra cost</td><td class="c-partial">± DIY only</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">Monthly SEO blog content</td><td class="c-yes">✓ 4–8 posts/mo</td><td class="c-partial">± $2k+/mo extra</td><td class="c-no">✗</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">Google reputation management</td><td class="c-yes">✓ Automated</td><td class="c-partial">± Manual</td><td class="c-partial">± DIY</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">Retargeting ads management</td><td class="c-yes">✓ Included</td><td class="c-partial">± Extra cost</td><td class="c-no">✗ Expertise needed</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">Website management</td><td class="c-yes">✓ Done-for-you</td><td class="c-partial">± Extra cost</td><td class="c-partial">± DIY only</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">HIPAA compliance</td><td class="c-yes">✓ Full BAA</td><td class="c-partial">± Varies</td><td class="c-no">✗ Your risk</td><td class="c-no">✗</td></tr>
+          <tr><td class="ct-feature">Monthly cost</td><td class="c-yes">$697–$2,997</td><td class="c-no">$3,000–$8,000</td><td class="c-partial">$500–$2,000 + time</td><td class="c-yes">$0 (+ lost revenue)</td></tr>
+          <tr><td class="ct-feature">Time you spend on marketing</td><td class="c-yes">15–30 min/month</td><td class="c-partial">3–5 hrs/month</td><td class="c-no">10–20 hrs/month</td><td class="c-no">0 hrs (but declining)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="label-chip fade-up" style="background:rgba(255,255,255,.1);color:var(--gold-light);margin:0 auto 18px">🚀 See It In Action</div>
+      <h2 class="fade-up s1">Get your free AI report and see<br><span>every gap in your growth.</span></h2>
+      <p class="fade-up s2">45-second scan. Zero cost. No credit card required.</p>
+      <div class="fade-up s3">
+        <button class="btn-gold" onclick="window.location='ai-report.html'" style="font-size:16px;padding:16px 36px">Get My Free AI Report →</button>
+        <p style="font-size:13px;color:rgba(255,255,255,.5);margin-top:12px">✓ Free &nbsp;·&nbsp; ✓ No contracts &nbsp;·&nbsp; ✓ HIPAA compliant</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 Olive Growth. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="olive-growth.html">Home</a>
+        <a href="dental-practices.html">Dental</a>
+        <a href="case-studies.html">Case Studies</a>
+        <a href="ai-report.html">AI Report</a>
+        <a href="olive-growth.html#pricing">Pricing</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function showTab(id, btn){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    btn.classList.add('active');
+    // Scroll to tabs
+    document.querySelector('.tabs-section').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  const obs = new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:0.12});
+  document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+  window.addEventListener('scroll',()=>{
+    document.querySelector('nav').style.boxShadow = window.scrollY>20?'0 4px 24px rgba(91,108,44,0.1)':'';
+  });
+</script>
+</body>
+</html>

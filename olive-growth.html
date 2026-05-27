@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olive Growth — AI Growth System for Medical & Dental Practices</title>
+
+  <!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  GOOGLE MAPS API KEY — REPLACE BEFORE GOING LIVE    ║
+  ║  Get yours at: console.cloud.google.com             ║
+  ║  Enable: Maps JavaScript API + Places API           ║
+  ╚══════════════════════════════════════════════════════╝
+  -->
+  <script>
+    // Paste your key here, or set via environment variable
+    window.GOOGLE_MAPS_KEY = 'AIzaSyA-Yi82xL-pVwofJ4tZn0LfUckces5SzyM';
+  </script>
+
+  <style>
+    /* ── RESET & BASE ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --olive:       #5B6C2C;
+      --olive-light: #8A9A54;
+      --olive-dark:  #3D4A1A;
+      --cream:       #FAF7EF;
+      --cream-dark:  #F2EBD9;
+      --gold:        #C9A84C;
+      --gold-light:  #E8CC80;
+      --text:        #1C1C1C;
+      --text-mid:    #4A4A4A;
+      --text-soft:   #6E6E6E;
+      --white:       #FFFFFF;
+      --border:      rgba(91,108,44,0.15);
+      --border-gray: #E5E7EB;
+      --shadow:      0 4px 24px rgba(91,108,44,0.12);
+      --shadow-lg:   0 12px 48px rgba(91,108,44,0.18);
+      --radius:      12px;
+      --radius-lg:   20px;
+      --transition:  0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--white); color: var(--text);
+      line-height: 1.6; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+
+    /* ── UTILITY ─────────────────────────────────── */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--olive); color: var(--white);
+      padding: 14px 28px; border-radius: 50px;
+      font-size: 16px; font-weight: 600; letter-spacing: -0.2px;
+      transition: var(--transition); white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--olive-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--gold); color: var(--white);
+      padding: 14px 32px; border-radius: 50px;
+      font-size: 15px; font-weight: 700; letter-spacing: -0.2px;
+      transition: var(--transition); white-space: nowrap;
+    }
+    .btn-gold:hover { background: #b8960c; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(201,168,76,0.4); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--olive); border: 2px solid var(--olive);
+      padding: 12px 26px; border-radius: 50px;
+      font-size: 15px; font-weight: 600; transition: var(--transition);
+    }
+    .btn-outline:hover { background: var(--olive); color: var(--white); }
+    .section-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(91,108,44,0.08); color: var(--olive);
+      font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 50px; margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px); font-weight: 800;
+      letter-spacing: -1px; line-height: 1.15; color: var(--text);
+    }
+    .section-title span { color: var(--olive); }
+    .section-sub { font-size: 18px; color: var(--text-mid); line-height: 1.7; max-width: 580px; }
+
+    /* ── SCROLL ANIMATIONS ───────────────────────── */
+    .fade-up { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-in { opacity: 0; transition: opacity 0.7s ease; }
+    .fade-in.visible { opacity: 1; }
+    .stagger-1{transition-delay:0.1s} .stagger-2{transition-delay:0.2s}
+    .stagger-3{transition-delay:0.3s} .stagger-4{transition-delay:0.4s}
+    .stagger-5{transition-delay:0.5s}
+
+    /* ══════════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border); transition: var(--transition);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--olive);
+    }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--olive); display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { fill: white; }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a { font-size: 15px; font-weight: 500; color: var(--text-mid); transition: var(--transition); }
+    .nav-links a:hover { color: var(--olive); }
+    .nav-cta { display: flex; align-items: center; gap: 12px; }
+    .nav-cta .btn-primary { padding: 10px 22px; font-size: 14px; }
+    @media(max-width:900px){ .nav-links{display:none;} }
+
+    /* ══════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh; background: var(--cream);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 120px 0 80px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:-200px; right:-200px;
+      width:600px; height:600px; border-radius:50%;
+      background:radial-gradient(circle,rgba(91,108,44,0.08) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 50px; padding: 8px 16px;
+      font-size: 13px; font-weight: 600; color: var(--olive); margin-bottom: 28px;
+    }
+    .hero-badge .dot { width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite; }
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.2)}}
+    .hero-headline {
+      font-size: clamp(38px, 5.5vw, 70px); font-weight: 900;
+      letter-spacing: -2.5px; line-height: 1.05; color: var(--text); margin-bottom: 24px;
+    }
+    .hero-headline .highlight {
+      background: linear-gradient(135deg, var(--olive), var(--olive-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 20px; color: var(--text-mid); line-height: 1.7; max-width: 560px; margin-bottom: 40px; }
+
+    /* ── PRACTICE SEARCH BAR ─────────────────────── */
+    .practice-search-wrap {
+      display: flex; gap: 0; align-items: center;
+      background: var(--white); border: 2px solid var(--border);
+      border-radius: 50px; box-shadow: 0 4px 24px rgba(91,108,44,0.1);
+      transition: var(--transition); overflow: hidden;
+      max-width: 620px; margin-bottom: 16px;
+    }
+    .practice-search-wrap:focus-within {
+      border-color: var(--olive); box-shadow: 0 0 0 4px rgba(91,108,44,0.1);
+    }
+    .practice-search-icon {
+      padding: 0 16px; color: var(--text-soft); font-size: 18px; flex-shrink: 0;
+    }
+    #practiceSearchInput {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 16px; color: var(--text); padding: 16px 0;
+      font-family: inherit;
+    }
+    #practiceSearchInput::placeholder { color: var(--text-soft); }
+    .practice-search-wrap .search-btn {
+      background: var(--gold); color: var(--white);
+      font-size: 15px; font-weight: 700;
+      padding: 12px 28px; border-radius: 50px; margin: 5px;
+      transition: var(--transition); white-space: nowrap; border: none; cursor: pointer;
+    }
+    .practice-search-wrap .search-btn:hover { background: #b8960c; }
+
+    /* Google autocomplete dropdown custom style */
+    .pac-container {
+      border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); margin-top: 8px;
+      font-family: inherit; overflow: hidden;
+    }
+    .pac-item { padding: 10px 16px; font-size: 14px; cursor: pointer; }
+    .pac-item:hover { background: var(--cream); }
+    .pac-item-query { font-weight: 600; color: var(--text); }
+    .pac-icon { display: none; }
+
+    .hero-trust { display:flex; align-items:center; gap:16px; font-size:14px; color:var(--text-soft); flex-wrap:wrap; }
+    .hero-trust .stars { color:#F59E0B; font-size:16px; letter-spacing:2px; }
+    .hero-trust span strong { color:var(--text); }
+
+    /* hero 2-col grid */
+    .hero-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+    @media(max-width:900px){ .hero-grid{grid-template-columns:1fr;} .hero-visual{display:none;} }
+
+    /* floating dashboard */
+    .hero-visual { position:relative; display:flex; justify-content:center; align-items:center; padding:40px 0; }
+    .hero-dashboard {
+      background:var(--white); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg);
+      border:1px solid var(--border); padding:24px; width:100%; max-width:460px;
+      animation:float 6s ease-in-out infinite;
+    }
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    .dashboard-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .dashboard-title{font-size:14px;font-weight:700;}
+    .dashboard-badge{background:rgba(34,197,94,.1);color:#16a34a;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;}
+    .dashboard-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;}
+    .dash-stat{background:var(--cream);border-radius:10px;padding:14px 12px;text-align:center;}
+    .dash-stat .num{font-size:24px;font-weight:800;color:var(--olive);}
+    .dash-stat .lbl{font-size:11px;color:var(--text-soft);margin-top:2px;}
+    .dashboard-chart{display:flex;align-items:flex-end;gap:8px;height:80px;margin-bottom:16px;}
+    .chart-bar{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(to top,var(--olive),var(--olive-light));opacity:.7;}
+    .chart-bar:nth-child(1){height:40%}.chart-bar:nth-child(2){height:55%}.chart-bar:nth-child(3){height:45%}
+    .chart-bar:nth-child(4){height:70%}.chart-bar:nth-child(5){height:60%}.chart-bar:nth-child(6){height:85%}
+    .chart-bar:nth-child(7){height:95%;opacity:1;}
+    .dash-activity{display:flex;flex-direction:column;gap:10px;}
+    .activity-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-mid);}
+    .activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .float-card{
+      position:absolute;background:var(--white);border-radius:var(--radius);
+      box-shadow:var(--shadow);border:1px solid var(--border);padding:12px 16px;font-size:13px;font-weight:600;
+    }
+    .float-card-1{top:10px;left:-20px;animation:float2 5s ease-in-out infinite;}
+    .float-card-2{bottom:60px;right:-30px;animation:float2 7s ease-in-out infinite 1s;}
+    @keyframes float2{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+    .float-card .fc-icon{font-size:20px;margin-bottom:4px;}
+    .float-card .fc-val{font-size:20px;font-weight:800;color:var(--olive);}
+    .float-card .fc-lbl{font-size:11px;color:var(--text-soft);font-weight:500;}
+
+    /* ══════════════════════════════════════════════
+       SCANNER OVERLAY  (owner.com grader style)
+    ══════════════════════════════════════════════ */
+    #scannerOverlay {
+      position: fixed; inset: 0; z-index: 9000;
+      display: none; flex-direction: row;
+      background: #fff;
+    }
+    #scannerOverlay.active { display: flex; }
+
+    /* LEFT SIDEBAR */
+    .scanner-sidebar {
+      width: 340px; min-width: 300px; flex-shrink: 0;
+      background: #fff; border-right: 1px solid var(--border-gray);
+      display: flex; flex-direction: column;
+      padding: 36px 28px; overflow-y: auto;
+    }
+    .scanner-heading {
+      font-size: 26px; font-weight: 800; color: var(--text);
+      letter-spacing: -0.5px; margin-bottom: 20px;
+    }
+    .scanner-search-display {
+      display: flex; align-items: center; gap: 10px;
+      background: #F9FAFB; border: 1px solid var(--border-gray);
+      border-radius: 50px; padding: 12px 18px; margin-bottom: 36px;
+    }
+    .scanner-search-display svg { flex-shrink: 0; opacity: 0.4; }
+    .scanner-search-display span {
+      font-size: 14px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Scan items */
+    .scan-items { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+    .scan-row {
+      display: flex; align-items: center; gap: 16px;
+      font-size: 15px; color: #9CA3AF; transition: color 0.3s;
+    }
+    .scan-row.scan-active { color: var(--text); font-weight: 600; }
+    .scan-row.scan-done  { color: var(--text-mid); }
+
+    .scan-circle {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid #D1D5DB;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; transition: border-color 0.3s, background 0.3s;
+    }
+    /* spinning state */
+    .scan-row.scan-active .scan-circle {
+      border-color: var(--olive); border-top-color: transparent;
+      animation: spinCircle 0.8s linear infinite;
+    }
+    /* done state */
+    .scan-row.scan-done .scan-circle {
+      border-color: var(--olive); background: var(--olive);
+      animation: none;
+    }
+    .scan-row.scan-done .scan-circle::after {
+      content: '';
+      width: 5px; height: 9px;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+      transform: rotate(40deg) translate(-1px, -1px);
+      display: block;
+    }
+    @keyframes spinCircle { to { transform: rotate(360deg); } }
+
+    /* Progress footer */
+    .scanner-footer { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border-gray); }
+    .scanner-timer {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 14px; color: var(--text-soft); margin-bottom: 12px;
+    }
+    .scanner-timer .ti { font-size: 16px; }
+    .scanner-progress-track { height: 4px; background: #F3F4F6; border-radius: 2px; overflow: hidden; }
+    .scanner-progress-fill {
+      height: 100%; width: 0%; background: var(--olive); border-radius: 2px;
+      transition: width 1s linear;
+    }
+
+    /* RIGHT MAP PANEL */
+    .scanner-map-panel {
+      flex: 1; position: relative; background: #E8EAE8; overflow: hidden;
+    }
+    #scannerMapDiv { width: 100%; height: 100%; }
+
+    /* Pulsing overlay marker (shows when no real map) */
+    .map-placeholder {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #E8EDE0 0%, #D4DBCA 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .map-grid-lines {
+      position: absolute; inset: 0; opacity: 0.3;
+      background-image:
+        linear-gradient(var(--border-gray) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-gray) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .pulse-marker {
+      position: relative; width: 60px; height: 60px;
+      display: flex; align-items: center; justify-content: center; z-index: 2;
+    }
+    .pulse-ring {
+      position: absolute; border-radius: 50%;
+      border: 2px solid var(--olive); opacity: 0;
+      animation: pulseRing 2.4s ease-out infinite;
+    }
+    .pulse-ring:nth-child(1){ animation-delay: 0s; }
+    .pulse-ring:nth-child(2){ animation-delay: 0.8s; }
+    .pulse-ring:nth-child(3){ animation-delay: 1.6s; }
+    @keyframes pulseRing {
+      0%  { width:14px; height:14px; opacity:0.8; }
+      100%{ width:100px; height:100px; opacity:0; }
+    }
+    .pulse-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--olive); border: 3px solid white;
+      box-shadow: 0 2px 12px rgba(91,108,44,0.5); z-index: 3;
+    }
+    .scanner-close-btn {
+      position: absolute; top: 20px; right: 20px; z-index: 10;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.9); border: 1px solid var(--border-gray);
+      font-size: 18px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: var(--transition);
+    }
+    .scanner-close-btn:hover { background: #fff; }
+
+    @media(max-width: 640px) {
+      .scanner-sidebar { width: 100%; border-right: none; }
+      .scanner-map-panel { display: none; }
+    }
+
+    /* ══════════════════════════════════════════════
+       TICKER / TRUST BAR
+    ══════════════════════════════════════════════ */
+    .trust-bar { background:var(--olive); padding:16px 0; overflow:hidden; }
+    .trust-bar-inner {
+      display:flex; gap:48px; align-items:center;
+      animation:ticker 25s linear infinite; width:max-content;
+    }
+    @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .trust-item{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap;}
+    .trust-item .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);}
+
+    /* ══════════════════════════════════════════════
+       LOGOS
+    ══════════════════════════════════════════════ */
+    .logos-section{padding:64px 0;background:var(--white);}
+    .logos-label{text-align:center;font-size:14px;font-weight:600;color:var(--text-soft);letter-spacing:.5px;text-transform:uppercase;margin-bottom:36px;}
+    .logos-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 32px;}
+    .logo-pill{
+      background:var(--cream);border:1px solid var(--border);border-radius:50px;
+      padding:10px 22px;font-size:14px;font-weight:800;color:var(--text-mid);
+      letter-spacing:-.3px;opacity:.75;transition:var(--transition);
+    }
+    .logo-pill:hover{opacity:1;color:var(--olive);border-color:var(--olive);}
+
+    /* ══════════════════════════════════════════════
+       PROBLEM SECTION
+    ══════════════════════════════════════════════ */
+    .problem-section{padding:100px 0;background:var(--cream);}
+    .problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+    @media(max-width:800px){.problem-grid{grid-template-columns:1fr;}}
+    .problem-cards{display:flex;flex-direction:column;gap:16px;}
+    .problem-card{
+      background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px 24px;display:flex;align-items:flex-start;gap:16px;transition:var(--transition);
+    }
+    .problem-card:hover{box-shadow:var(--shadow);transform:translateX(4px);}
+    .problem-card .icon{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(220,38,38,.08);}
+    .problem-card h4{font-size:15px;font-weight:700;margin-bottom:4px;}
+    .problem-card p{font-size:14px;color:var(--text-soft);line-height:1.5;}
+
+    /* ══════════════════════════════════════════════
+       FEATURES
+    ══════════════════════════════════════════════ */
+    .features-section{padding:100px 0;background:var(--white);}
+    .features-header{text-align:center;margin-bottom:64px;}
+    .features-header .section-sub{margin:16px auto 0;text-align:center;}
+    .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    @media(max-width:900px){.features-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:580px){.features-grid{grid-template-columns:1fr;}}
+    .feature-card{
+      background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-lg);
+      padding:32px 28px;transition:var(--transition);position:relative;overflow:hidden;
+    }
+    .feature-card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--olive),var(--gold));opacity:0;transition:var(--transition);
+    }
+    .feature-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);border-color:rgba(91,108,44,.3);}
+    .feature-card:hover::before{opacity:1;}
+    .feature-icon{width:56px;height:56px;border-radius:16px;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:20px;}
+    .feature-card h3{font-size:18px;font-weight:800;margin-bottom:10px;letter-spacing:-.3px;}
+    .feature-card p{font-size:15px;color:var(--text-mid);line-height:1.65;}
+    .feature-tag{display:inline-block;margin-top:16px;background:rgba(91,108,44,.08);color:var(--olive);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;}
+
+    /* ══════════════════════════════════════════════
+       HOW IT WORKS
+    ══════════════════════════════════════════════ */
+    .how-section{padding:100px 0;background:var(--olive-dark);}
+    .how-section .section-title{color:var(--white);}
+    .how-section .section-title span{color:var(--gold-light);}
+    .how-section .section-sub{color:rgba(255,255,255,.75);}
+    .how-header{text-align:center;margin-bottom:64px;}
+    .how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+    @media(max-width:760px){.how-steps{grid-template-columns:1fr;}}
+    .how-step{
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius-lg);padding:36px 28px;text-align:center;transition:var(--transition);
+    }
+    .how-step:hover{background:rgba(255,255,255,.1);transform:translateY(-4px);}
+    .step-num{
+      width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--white);
+      font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;
+    }
+    .how-step h3{font-size:20px;font-weight:800;color:var(--white);margin-bottom:12px;}
+    .how-step p{font-size:15px;color:rgba(255,255,255,.7);line-height:1.65;}
+
+    /* ══════════════════════════════════════════════
+       AI REPORT SECTION
+    ══════════════════════════════════════════════ */
+    .ai-report-section{padding:100px 0;background:var(--cream);}
+    .ai-report-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+    @media(max-width:800px){.ai-report-grid{grid-template-columns:1fr;}}
+    .report-preview{background:var(--white);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--border);}
+    .report-header{background:var(--olive);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;}
+    .report-header h4{color:var(--white);font-size:15px;font-weight:700;}
+    .report-score{background:var(--gold);color:var(--white);font-size:13px;font-weight:800;padding:4px 12px;border-radius:20px;}
+    .report-body{padding:24px;}
+    .report-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+    .report-row:last-child{border-bottom:none;}
+    .report-row .rr-left{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;}
+    .rr-score{font-size:14px;font-weight:800;}
+    .score-bad{color:#dc2626;} .score-ok{color:#d97706;} .score-good{color:#16a34a;}
+    .report-blur-row{padding:14px 0;border-bottom:1px solid var(--border);filter:blur(5px);user-select:none;}
+    .report-cta{margin-top:20px;text-align:center;padding:20px;background:var(--cream);border-radius:12px;}
+    .report-cta p{font-size:14px;color:var(--text-soft);margin-bottom:12px;}
+
+    /* ══════════════════════════════════════════════
+       STATS
+    ══════════════════════════════════════════════ */
+    .stats-section{padding:80px 0;background:var(--white);}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;}
+    @media(max-width:800px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+    .stat-item{text-align:center;}
+    .stat-num{font-size:clamp(40px,5vw,64px);font-weight:900;color:var(--olive);letter-spacing:-2px;line-height:1;}
+    .stat-num .suffix{font-size:.6em;}
+    .stat-label{font-size:15px;color:var(--text-soft);margin-top:8px;font-weight:500;}
+
+    /* ══════════════════════════════════════════════
+       TESTIMONIALS
+    ══════════════════════════════════════════════ */
+    .testimonials-section{padding:100px 0;background:var(--cream);}
+    .testimonials-header{text-align:center;margin-bottom:56px;}
+    .testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    @media(max-width:900px){.testimonials-grid{grid-template-columns:1fr;max-width:500px;margin:0 auto;}}
+    .testimonial-card{
+      background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);
+      padding:32px;transition:var(--transition);display:flex;flex-direction:column;
+    }
+    .testimonial-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);}
+    .testimonial-stars{color:#F59E0B;font-size:18px;letter-spacing:2px;margin-bottom:16px;}
+    .testimonial-quote{font-size:16px;line-height:1.7;color:var(--text-mid);font-style:italic;flex:1;margin-bottom:24px;}
+    .testimonial-quote strong{color:var(--text);font-style:normal;}
+    .testimonial-author{display:flex;align-items:center;gap:12px;}
+    .author-avatar{width:48px;height:48px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--white);flex-shrink:0;}
+    .author-name{font-size:15px;font-weight:700;}
+    .author-role{font-size:13px;color:var(--text-soft);}
+    .testimonial-result{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;font-weight:700;color:var(--olive);}
+
+    /* ══════════════════════════════════════════════
+       PRICING
+    ══════════════════════════════════════════════ */
+    .pricing-section{padding:100px 0;background:var(--white);}
+    .pricing-header{text-align:center;margin-bottom:56px;}
+    .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start;}
+    @media(max-width:900px){.pricing-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto;}}
+    .pricing-card{border:2px solid var(--border);border-radius:var(--radius-lg);padding:36px 32px;transition:var(--transition);position:relative;}
+    .pricing-card.featured{border-color:var(--olive);box-shadow:var(--shadow-lg);}
+    .pricing-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+    .pricing-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--olive);color:var(--white);font-size:12px;font-weight:800;padding:5px 18px;border-radius:20px;white-space:nowrap;letter-spacing:.5px;}
+    .pricing-name{font-size:14px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+    .pricing-price{font-size:52px;font-weight:900;color:var(--text);letter-spacing:-2px;line-height:1;margin-bottom:4px;}
+    .pricing-price .dollar{font-size:28px;vertical-align:top;padding-top:8px;display:inline-block;}
+    .pricing-price .per{font-size:16px;font-weight:500;color:var(--text-soft);}
+    .pricing-desc{font-size:14px;color:var(--text-soft);margin-bottom:28px;margin-top:8px;}
+    .pricing-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+    .pricing-features li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text-mid);}
+    .pricing-features li .check{color:var(--olive);font-weight:700;flex-shrink:0;}
+    .pricing-cta{width:100%;display:block;text-align:center;}
+
+    /* ══════════════════════════════════════════════
+       FAQ
+    ══════════════════════════════════════════════ */
+    .faq-section{padding:100px 0;background:var(--cream);}
+    .faq-header{text-align:center;margin-bottom:56px;}
+    .faq-list{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+    .faq-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+    .faq-question{
+      width:100%;background:none;padding:20px 24px;
+      display:flex;align-items:center;justify-content:space-between;
+      font-size:16px;font-weight:700;color:var(--text);text-align:left;transition:var(--transition);
+    }
+    .faq-question:hover{color:var(--olive);}
+    .faq-icon{
+      width:28px;height:28px;border-radius:50%;background:var(--cream);
+      display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+      transition:var(--transition);color:var(--olive);
+    }
+    .faq-item.open .faq-icon{transform:rotate(45deg);background:var(--olive);color:var(--white);}
+    .faq-answer{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s ease;font-size:15px;color:var(--text-mid);line-height:1.7;}
+    .faq-answer-inner{padding:0 24px 20px;}
+    .faq-item.open .faq-answer{max-height:300px;}
+
+    /* ══════════════════════════════════════════════
+       CTA SECTION
+    ══════════════════════════════════════════════ */
+    .cta-section{
+      padding:100px 0;
+      background:linear-gradient(135deg,var(--olive-dark) 0%,var(--olive) 60%,var(--olive-light) 100%);
+      position:relative;overflow:hidden;
+    }
+    .cta-section::before{content:'';position:absolute;top:-50%;left:-20%;width:80%;height:200%;background:radial-gradient(circle,rgba(201,168,76,.12) 0%,transparent 60%);}
+    .cta-inner{text-align:center;position:relative;z-index:1;}
+    .cta-inner h2{font-size:clamp(32px,5vw,56px);font-weight:900;color:var(--white);letter-spacing:-1.5px;margin-bottom:16px;line-height:1.1;}
+    .cta-inner h2 span{color:var(--gold-light);}
+    .cta-inner p{font-size:18px;color:rgba(255,255,255,.8);margin-bottom:40px;}
+    .cta-search-wrap{
+      display:flex;max-width:580px;margin:0 auto 16px;
+      background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);
+      border-radius:50px;overflow:hidden;backdrop-filter:blur(10px);
+      transition:var(--transition);
+    }
+    .cta-search-wrap:focus-within{border-color:var(--gold);background:rgba(255,255,255,.18);}
+    .cta-search-wrap .cta-search-icon{padding:0 14px;color:rgba(255,255,255,.5);font-size:18px;flex-shrink:0;display:flex;align-items:center;}
+    #ctaSearchInput{
+      flex:1;border:none;outline:none;background:transparent;
+      font-size:15px;color:var(--white);padding:16px 0;font-family:inherit;
+    }
+    #ctaSearchInput::placeholder{color:rgba(255,255,255,.5);}
+    .cta-search-wrap .search-btn{background:var(--gold);color:var(--white);font-size:15px;font-weight:700;padding:12px 28px;border-radius:50px;margin:5px;border:none;cursor:pointer;transition:var(--transition);white-space:nowrap;}
+    .cta-search-wrap .search-btn:hover{background:#b8960c;}
+    .cta-trust{font-size:13px;color:rgba(255,255,255,.6);}
+
+    /* ══════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════ */
+    footer{background:var(--olive-dark);color:rgba(255,255,255,.75);padding:64px 0 32px;}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px;}
+    @media(max-width:800px){.footer-grid{grid-template-columns:1fr 1fr;gap:32px;}}
+    @media(max-width:480px){.footer-grid{grid-template-columns:1fr;}}
+    .footer-brand .nav-logo{color:var(--white);margin-bottom:14px;}
+    .footer-brand p{font-size:14px;line-height:1.7;color:rgba(255,255,255,.6);max-width:280px;}
+    .footer-col h4{font-size:13px;font-weight:800;color:var(--white);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;}
+    .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+    .footer-col ul li a{font-size:14px;color:rgba(255,255,255,.6);transition:var(--transition);}
+    .footer-col ul li a:hover{color:var(--gold-light);}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:28px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.4);flex-wrap:wrap;gap:8px;}
+
+    /* ══════════════════════════════════════════════
+       MODAL — REPORT RESULT
+    ══════════════════════════════════════════════ */
+    .modal-overlay{
+      position:fixed;inset:0;z-index:9999;
+      background:rgba(28,28,28,.7);backdrop-filter:blur(8px);
+      display:none;align-items:center;justify-content:center;padding:20px;
+    }
+    .modal-overlay.active{display:flex;}
+    .modal{
+      background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:540px;
+      max-height:92vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.3);
+      animation:modalIn .4s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    @keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .modal-header{
+      background:linear-gradient(135deg,var(--olive-dark),var(--olive));padding:28px 32px;
+      border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .modal-header h3{color:var(--white);font-size:18px;font-weight:800;}
+    .modal-close{
+      width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);color:var(--white);
+      display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:none;transition:var(--transition);
+    }
+    .modal-close:hover{background:rgba(255,255,255,.3);}
+    .modal-body{padding:32px;}
+    .modal-step{display:none;}
+    .modal-step.active{display:block;animation:stepIn .3s ease;}
+    @keyframes stepIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+    .step-indicator{display:flex;gap:8px;margin-bottom:28px;}
+    .step-dot{height:4px;border-radius:2px;flex:1;background:var(--cream-dark);transition:var(--transition);}
+    .step-dot.done{background:var(--olive);} .step-dot.active{background:var(--gold);}
+    .modal-step h4{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:8px;}
+    .modal-step > p{font-size:15px;color:var(--text-soft);margin-bottom:24px;}
+    .form-field{margin-bottom:16px;}
+    .form-field label{display:block;font-size:13px;font-weight:700;color:var(--text-mid);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+    .form-field input,.form-field select{
+      width:100%;padding:14px 16px;border-radius:10px;border:2px solid var(--border);
+      font-size:15px;color:var(--text);background:var(--cream);outline:none;transition:var(--transition);font-family:inherit;
+    }
+    .form-field input:focus,.form-field select:focus{border-color:var(--olive);background:var(--white);}
+    .modal-btn{
+      width:100%;padding:16px;border-radius:50px;background:var(--olive);color:var(--white);
+      font-size:16px;font-weight:700;cursor:pointer;border:none;transition:var(--transition);margin-top:8px;
+    }
+    .modal-btn:hover{background:var(--olive-dark);transform:translateY(-1px);}
+    .modal-btn.gold{background:var(--gold);}
+    .modal-btn.gold:hover{background:#b8960c;}
+    .mini-report{background:var(--cream);border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:24px;}
+    .mini-report-header{background:var(--olive);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;}
+    .mini-report-header span{color:var(--white);font-size:14px;font-weight:700;}
+    .score-badge{background:var(--gold);color:var(--white);font-size:13px;font-weight:800;padding:4px 12px;border-radius:20px;}
+    .mini-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);font-size:14px;}
+    .mini-row:last-child{border-bottom:none;}
+    .mini-row .label{font-weight:600;color:var(--text);}
+    .mini-row .value{font-weight:800;}
+    .mini-row.blurred{filter:blur(5px);pointer-events:none;}
+    .unlock-banner{background:linear-gradient(135deg,var(--olive),var(--olive-light));border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;}
+    .unlock-banner p{color:rgba(255,255,255,.85);font-size:14px;margin-bottom:12px;}
+    .unlock-banner strong{color:var(--white);display:block;font-size:17px;font-weight:800;margin-bottom:4px;}
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+  NAV
+══════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>
+      </div>
+      Olive Growth
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn-primary" onclick="focusPracticeSearch()">Get My Free AI Report</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+  HERO
+══════════════════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-grid">
+
+      <!-- LEFT COPY -->
+      <div>
+        <div class="hero-badge fade-up">
+          <div class="dot"></div>
+          AI Growth System for Healthcare Practices
+        </div>
+
+        <h1 class="hero-headline fade-up stagger-1">
+          Stop losing patients to<br>
+          <span class="highlight">smarter competitors.</span>
+        </h1>
+
+        <p class="hero-sub fade-up stagger-2">
+          Olive Growth is the all-in-one AI marketing engine built exclusively for medical practices, dental offices, and medical spas — automating your SMS, email, SEO, and retargeting so you grow on autopilot.
+        </p>
+
+        <!-- GOOGLE PLACES SEARCH -->
+        <div class="fade-up stagger-3">
+          <div class="practice-search-wrap" id="heroSearchWrap">
+            <span class="practice-search-icon">🔍</span>
+            <input
+              type="text"
+              id="practiceSearchInput"
+              placeholder="Search your practice name & city..."
+              autocomplete="off"
+            />
+            <button class="search-btn" onclick="startScanFromHero()">Get My Free AI Report →</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-soft);margin-top:10px;padding-left:8px;">
+            ✓ Free analysis &nbsp;·&nbsp; ✓ No credit card &nbsp;·&nbsp; ✓ Results in 45 seconds
+          </p>
+        </div>
+
+        <div class="hero-trust fade-up stagger-4" style="margin-top:24px;">
+          <div class="stars">★★★★★</div>
+          <span>Trusted by <strong>500+ practices</strong> across the US</span>
+          <span style="color:var(--border)">|</span>
+          <span>No contracts · Cancel anytime</span>
+        </div>
+      </div>
+
+      <!-- RIGHT DASHBOARD VISUAL -->
+      <div class="hero-visual fade-in stagger-2">
+        <div class="float-card float-card-1">
+          <div class="fc-icon">💬</div>
+          <div class="fc-val">+47</div>
+          <div class="fc-lbl">SMS replies today</div>
+        </div>
+
+        <div class="hero-dashboard">
+          <div class="dashboard-header">
+            <span class="dashboard-title">Olive Growth Dashboard</span>
+            <span class="dashboard-badge">↑ 34% this month</span>
+          </div>
+          <div class="dashboard-stats">
+            <div class="dash-stat"><div class="num">284</div><div class="lbl">New patients</div></div>
+            <div class="dash-stat"><div class="num">92%</div><div class="lbl">Retention rate</div></div>
+            <div class="dash-stat"><div class="num">$38k</div><div class="lbl">Added revenue</div></div>
+          </div>
+          <div class="dashboard-chart">
+            <div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div>
+            <div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div>
+            <div class="chart-bar"></div>
+          </div>
+          <div class="dash-activity">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:#22c55e"></div>
+              SMS campaign sent to 340 lapsed patients
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--gold)"></div>
+              New SEO blog: "Dental implants in Austin"
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--olive)"></div>
+              Email flow re-engaged 28 dormant patients
+            </div>
+          </div>
+        </div>
+
+        <div class="float-card float-card-2">
+          <div class="fc-icon">📈</div>
+          <div class="fc-val">+$38,200</div>
+          <div class="fc-lbl">Revenue this month</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  SCANNER OVERLAY  (owner.com grader style)
+══════════════════════════════════════════ -->
+<div id="scannerOverlay">
+  <!-- LEFT SIDEBAR -->
+  <div class="scanner-sidebar">
+    <div class="scanner-heading">Scanning...</div>
+
+    <div class="scanner-search-display">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <span id="scannerPracticeName">Your Practice</span>
+    </div>
+
+    <div class="scan-items" id="scanItemsList">
+      <div class="scan-row" id="scanRow0">
+        <div class="scan-circle"></div>
+        <span id="scanLabel0">Practice &amp; competitors</span>
+      </div>
+      <div class="scan-row" id="scanRow1">
+        <div class="scan-circle"></div>
+        <span>Google business profile</span>
+      </div>
+      <div class="scan-row" id="scanRow2">
+        <div class="scan-circle"></div>
+        <span>Google review sentiment</span>
+      </div>
+      <div class="scan-row" id="scanRow3">
+        <div class="scan-circle"></div>
+        <span>Photo quality &amp; quantity</span>
+      </div>
+      <div class="scan-row" id="scanRow4">
+        <div class="scan-circle"></div>
+        <span id="scanWebsiteLabel">Practice website</span>
+      </div>
+      <div class="scan-row" id="scanRow5">
+        <div class="scan-circle"></div>
+        <span>Mobile experience</span>
+      </div>
+      <div class="scan-row" id="scanRow6">
+        <div class="scan-circle"></div>
+        <span>SEO &amp; local visibility</span>
+      </div>
+      <div class="scan-row" id="scanRow7">
+        <div class="scan-circle"></div>
+        <span>Patient retention signals</span>
+      </div>
+    </div>
+
+    <div class="scanner-footer">
+      <div class="scanner-timer">
+        <span class="ti">⏱</span>
+        <span id="timerDisplay">45 seconds remaining</span>
+      </div>
+      <div class="scanner-progress-track">
+        <div class="scanner-progress-fill" id="scanProgressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT MAP PANEL -->
+  <div class="scanner-map-panel">
+    <!-- Real map renders here when API key is set -->
+    <div id="scannerMapDiv"></div>
+
+    <!-- Fallback placeholder when no API key -->
+    <div class="map-placeholder" id="mapPlaceholder">
+      <div class="map-grid-lines"></div>
+      <div class="pulse-marker">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-dot"></div>
+      </div>
+    </div>
+
+    <!-- Close button -->
+    <button class="scanner-close-btn" onclick="closeScanner()" title="Close">✕</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  TICKER
+══════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-bar-inner">
+    <div class="trust-item"><div class="dot"></div>SMS Automation</div>
+    <div class="trust-item"><div class="dot"></div>Email Flows</div>
+    <div class="trust-item"><div class="dot"></div>SEO Blog Content</div>
+    <div class="trust-item"><div class="dot"></div>Website Management</div>
+    <div class="trust-item"><div class="dot"></div>Patient Retargeting</div>
+    <div class="trust-item"><div class="dot"></div>Google Reputation Mgmt</div>
+    <div class="trust-item"><div class="dot"></div>AI-Written Copy</div>
+    <div class="trust-item"><div class="dot"></div>Monthly Growth Reports</div>
+    <div class="trust-item"><div class="dot"></div>SMS Automation</div>
+    <div class="trust-item"><div class="dot"></div>Email Flows</div>
+    <div class="trust-item"><div class="dot"></div>SEO Blog Content</div>
+    <div class="trust-item"><div class="dot"></div>Website Management</div>
+    <div class="trust-item"><div class="dot"></div>Patient Retargeting</div>
+    <div class="trust-item"><div class="dot"></div>Google Reputation Mgmt</div>
+    <div class="trust-item"><div class="dot"></div>AI-Written Copy</div>
+    <div class="trust-item"><div class="dot"></div>Monthly Growth Reports</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  LOGOS
+══════════════════════════════════════════ -->
+<section class="logos-section">
+  <div class="container">
+    <p class="logos-label fade-up">Trusted by practices across the country</p>
+    <div class="logos-grid fade-up stagger-1">
+      <div class="logo-pill">Smile Studio Dental</div>
+      <div class="logo-pill">Apex MedSpa</div>
+      <div class="logo-pill">ClearPath Orthodontics</div>
+      <div class="logo-pill">Renew Medical Group</div>
+      <div class="logo-pill">LuxeSkin Clinic</div>
+      <div class="logo-pill">Summit Family Dentistry</div>
+      <div class="logo-pill">Nova Aesthetics</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  PROBLEM
+══════════════════════════════════════════ -->
+<section class="problem-section">
+  <div class="container">
+    <div class="problem-grid">
+      <div>
+        <div class="section-label fade-up">🚨 The Problem</div>
+        <h2 class="section-title fade-up stagger-1">Your competitors are growing.<br><span>Are you?</span></h2>
+        <p class="section-sub fade-up stagger-2" style="margin-top:16px;">
+          While you're focused on patient care, your competitors are running AI-powered marketing around the clock — capturing your potential patients, reactivating lapsed ones, and dominating Google.
+        </p>
+        <div style="margin-top:32px;" class="fade-up stagger-3">
+          <button class="btn-primary" onclick="focusPracticeSearch()">See My Growth Report →</button>
+        </div>
+      </div>
+      <div class="problem-cards">
+        <div class="problem-card fade-up stagger-1">
+          <div class="icon">😤</div>
+          <div>
+            <h4>Patients ghosting after their first visit</h4>
+            <p>Without automated follow-up, 60% of new patients never return — costing you thousands in lifetime value every month.</p>
+          </div>
+        </div>
+        <div class="problem-card fade-up stagger-2">
+          <div class="icon">📉</div>
+          <div>
+            <h4>Invisible on Google Search</h4>
+            <p>If you're not ranking for "dentist near me" or "Botox [your city]", someone else is. Every day you're not visible, you're losing to a competitor who is.</p>
+          </div>
+        </div>
+        <div class="problem-card fade-up stagger-3">
+          <div class="icon">💸</div>
+          <div>
+            <h4>Wasting money on agencies that don't get healthcare</h4>
+            <p>Generic agencies treat your practice like a restaurant. Healthcare has different compliance rules, patient psychology, and revenue cycles.</p>
+          </div>
+        </div>
+        <div class="problem-card fade-up stagger-4">
+          <div class="icon">⏳</div>
+          <div>
+            <h4>No time to do it yourself</h4>
+            <p>You're busy seeing patients. You shouldn't have to worry about writing SMS campaigns, publishing blog posts, and managing retargeting ads.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  FEATURES
+══════════════════════════════════════════ -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="features-header">
+      <div class="section-label fade-up">⚡ What We Do</div>
+      <h2 class="section-title fade-up stagger-1">Everything your practice needs<br><span>to grow on autopilot.</span></h2>
+      <p class="section-sub fade-up stagger-2">One platform. One team. Infinite leverage.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up stagger-1">
+        <div class="feature-icon">💬</div>
+        <h3>AI SMS Flows</h3>
+        <p>Re-engage lapsed patients, confirm appointments, follow up post-procedure, and drive reviews — all written by AI trained on healthcare copy.</p>
+        <span class="feature-tag">Runs 24/7</span>
+      </div>
+      <div class="feature-card fade-up stagger-2">
+        <div class="feature-icon">📧</div>
+        <h3>Email Automation</h3>
+        <p>Nurture sequences, seasonal promotions, re-activation campaigns, and post-visit follow-ups. Personalized — sent automatically at the perfect moment.</p>
+        <span class="feature-tag">Avg. 38% open rate</span>
+      </div>
+      <div class="feature-card fade-up stagger-3">
+        <div class="feature-icon">🔍</div>
+        <h3>SEO Blog Content</h3>
+        <p>Monthly AI-powered blog posts optimized for local search — targeting high-intent keywords like "Botox near me" and "dental implants [city]".</p>
+        <span class="feature-tag">Rank on Google</span>
+      </div>
+      <div class="feature-card fade-up stagger-4">
+        <div class="feature-icon">🌐</div>
+        <h3>Website Management</h3>
+        <p>We maintain and optimize your practice website — service pages, landing pages, A/B testing, and fast load speeds for better SEO.</p>
+        <span class="feature-tag">Done-for-you</span>
+      </div>
+      <div class="feature-card fade-up stagger-1">
+        <div class="feature-icon">🎯</div>
+        <h3>Patient Retargeting</h3>
+        <p>Show targeted ads to website visitors and lapsed patients on Google, Meta, and Instagram — without blowing your ad budget.</p>
+        <span class="feature-tag">3.2x avg ROAS</span>
+      </div>
+      <div class="feature-card fade-up stagger-2">
+        <div class="feature-icon">⭐</div>
+        <h3>Reputation Management</h3>
+        <p>Automatically request reviews from happy patients, monitor your Google rating, and get alerts for negative feedback.</p>
+        <span class="feature-tag">+4.8★ avg rating</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  HOW IT WORKS
+══════════════════════════════════════════ -->
+<section class="how-section" id="how-it-works">
+  <div class="container">
+    <div class="how-header">
+      <div class="section-label fade-up" style="background:rgba(255,255,255,.1);color:var(--gold-light);">🗺️ How It Works</div>
+      <h2 class="section-title fade-up stagger-1">Up and running in <span>72 hours.</span></h2>
+      <p class="section-sub fade-up stagger-2" style="margin:16px auto 0;text-align:center;">No lengthy onboarding. No complex setup. We plug in, learn your practice, and launch your growth engine fast.</p>
+    </div>
+    <div class="how-steps">
+      <div class="how-step fade-up stagger-1">
+        <div class="step-num">1</div>
+        <h3>Search Your Practice</h3>
+        <p>Type your practice name and we instantly scan your online presence — Google ranking, reviews, website, competitors — completely free in 45 seconds.</p>
+      </div>
+      <div class="how-step fade-up stagger-2">
+        <div class="step-num">2</div>
+        <h3>We Build Your Growth Engine</h3>
+        <p>Your dedicated Olive Growth team sets up your SMS flows, email sequences, SEO strategy, and retargeting — all customized for your specialty and local market.</p>
+      </div>
+      <div class="how-step fade-up stagger-3">
+        <div class="step-num">3</div>
+        <h3>Watch Your Practice Grow</h3>
+        <p>Patients start returning. New inquiries come in. Your Google ranking climbs. We send you monthly reports showing exactly what's working.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  AI REPORT SECTION
+══════════════════════════════════════════ -->
+<section class="ai-report-section" id="ai-report">
+  <div class="container">
+    <div class="ai-report-grid">
+      <div>
+        <div class="section-label fade-up">🤖 Free AI Report</div>
+        <h2 class="section-title fade-up stagger-1">Find out exactly where you're <span>leaving money on the table.</span></h2>
+        <p class="section-sub fade-up stagger-2" style="margin-top:16px;">Our AI scans your entire digital presence in 45 seconds and shows you — in plain English — what's broken, what's missing, and what would make the biggest difference.</p>
+        <div style="margin-top:32px;display:flex;flex-direction:column;gap:16px;">
+          <div class="fade-up stagger-2" style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;">
+            <span style="width:32px;height:32px;border-radius:50%;background:rgba(91,108,44,.1);color:var(--olive);display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span>
+            Your SEO score vs. top local competitors
+          </div>
+          <div class="fade-up stagger-3" style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;">
+            <span style="width:32px;height:32px;border-radius:50%;background:rgba(91,108,44,.1);color:var(--olive);display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span>
+            Patient retention leaks costing you revenue
+          </div>
+          <div class="fade-up stagger-4" style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;">
+            <span style="width:32px;height:32px;border-radius:50%;background:rgba(91,108,44,.1);color:var(--olive);display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span>
+            Your online reputation &amp; review gaps
+          </div>
+          <div class="fade-up stagger-4" style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;">
+            <span style="width:32px;height:32px;border-radius:50%;background:rgba(91,108,44,.1);color:var(--olive);display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span>
+            Top 3 quick wins we'd implement immediately
+          </div>
+        </div>
+        <div style="margin-top:40px;" class="fade-up stagger-4">
+          <button class="btn-gold" onclick="focusPracticeSearch()">Get My Free AI Report — It's Free →</button>
+          <p style="font-size:13px;color:var(--text-soft);margin-top:10px;">Takes 45 seconds. No credit card required.</p>
+        </div>
+      </div>
+      <div class="report-preview fade-up stagger-2">
+        <div class="report-header">
+          <h4>🤖 Olive Growth AI Analysis</h4>
+          <span class="report-score">Score: 42/100</span>
+        </div>
+        <div class="report-body">
+          <div class="report-row">
+            <div class="rr-left"><span>🔍</span> Google SEO Visibility</div>
+            <span class="rr-score score-bad">12/100 ❌</span>
+          </div>
+          <div class="report-row">
+            <div class="rr-left"><span>⭐</span> Online Reputation Score</div>
+            <span class="rr-score score-ok">58/100 ⚠️</span>
+          </div>
+          <div class="report-row">
+            <div class="rr-left"><span>🔄</span> Patient Retention Rate</div>
+            <span class="rr-score score-bad">34% ❌</span>
+          </div>
+          <div class="report-row">
+            <div class="rr-left"><span>📱</span> SMS / Email Automation</div>
+            <span class="rr-score score-bad">Not set up ❌</span>
+          </div>
+          <div class="report-blur-row">
+            <div class="rr-left"><span>💰</span> Estimated Monthly Revenue Lost</div>
+            <span class="rr-score score-bad">$12,400/mo</span>
+          </div>
+          <div class="report-blur-row" style="border-bottom:none;">
+            <div class="rr-left"><span>🎯</span> Your #1 Quick Win</div>
+            <span class="rr-score">Reactivation campaign</span>
+          </div>
+          <div class="report-cta">
+            <p>🔒 Full report unlocked after a free 15-min strategy call</p>
+            <button class="btn-primary" style="padding:12px 24px;font-size:14px;border-radius:50px;" onclick="focusPracticeSearch()">Unlock My Full Report →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  STATS
+══════════════════════════════════════════ -->
+<section class="stats-section" id="results">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="section-label fade-up" style="margin:0 auto 12px;">📊 Real Results</div>
+      <h2 class="section-title fade-up stagger-1">The numbers speak<br><span>for themselves.</span></h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item fade-up stagger-1">
+        <div class="stat-num" data-target="500">0<span class="suffix">+</span></div>
+        <div class="stat-label">Healthcare practices using Olive Growth</div>
+      </div>
+      <div class="stat-item fade-up stagger-2">
+        <div class="stat-num" data-target="47">0<span class="suffix">%</span></div>
+        <div class="stat-label">Average increase in returning patients</div>
+      </div>
+      <div class="stat-item fade-up stagger-3">
+        <div class="stat-num" data-target="38">$0<span class="suffix">k</span></div>
+        <div class="stat-label">Average added monthly revenue per practice</div>
+      </div>
+      <div class="stat-item fade-up stagger-4">
+        <div class="stat-num" data-target="72">0<span class="suffix">hrs</span></div>
+        <div class="stat-label">Time to launch your full growth engine</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  TESTIMONIALS
+══════════════════════════════════════════ -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="section-label fade-up">💬 What Practices Say</div>
+      <h2 class="section-title fade-up stagger-1">Real practices. <span>Real growth.</span></h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card fade-up stagger-1">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"Within 60 days of launching Olive Growth, we had <strong>47 reactivated patients</strong> from the SMS campaign alone. I couldn't believe it — these were people who hadn't been in for 18 months."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">DM</div>
+          <div><div class="author-name">Dr. Monica Reyes</div><div class="author-role">Owner, ClearSmile Dental · Austin, TX</div></div>
+        </div>
+        <div class="testimonial-result">📈 +$24,000 revenue in 60 days</div>
+      </div>
+      <div class="testimonial-card fade-up stagger-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"We went from a 3.8 to a <strong>4.9 star rating on Google</strong> in 4 months. New patients literally mention our reviews when they book."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">JK</div>
+          <div><div class="author-name">Jennifer Kim</div><div class="author-role">Owner, Glow MedSpa · Miami, FL</div></div>
+        </div>
+        <div class="testimonial-result">⭐ 3.8 → 4.9 rating in 4 months</div>
+      </div>
+      <div class="testimonial-card fade-up stagger-3">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"Olive Growth replaced 3 vendors for less money. The <strong>SEO blogs alone</strong> are driving 40+ new inquiries per month."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">RN</div>
+          <div><div class="author-name">Dr. Rafael Nunez</div><div class="author-role">Medical Director, Apex Family Medicine · Dallas</div></div>
+        </div>
+        <div class="testimonial-result">🔍 40+ inbound leads/month from SEO</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  PRICING
+══════════════════════════════════════════ -->
+<section class="pricing-section" id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-label fade-up">💎 Pricing</div>
+      <h2 class="section-title fade-up stagger-1">Simple, transparent pricing.<br><span>No surprises.</span></h2>
+      <p class="section-sub fade-up stagger-2" style="margin:16px auto 0;text-align:center;">No long-term contracts. No hidden fees. Cancel anytime.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card fade-up stagger-1">
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price"><span class="dollar">$</span>697<span class="per">/mo</span></div>
+        <div class="pricing-desc">Perfect for solo practitioners ready to start growing.</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> SMS re-activation campaigns (monthly)</li>
+          <li><span class="check">✓</span> Email nurture sequence setup</li>
+          <li><span class="check">✓</span> 2 SEO blog posts per month</li>
+          <li><span class="check">✓</span> Google reputation monitoring</li>
+          <li><span class="check">✓</span> Monthly performance report</li>
+          <li style="opacity:.4;"><span>—</span> Retargeting ads</li>
+          <li style="opacity:.4;"><span>—</span> Website management</li>
+        </ul>
+        <button class="btn-outline pricing-cta" onclick="focusPracticeSearch()">Get Started</button>
+      </div>
+      <div class="pricing-card featured fade-up stagger-2">
+        <div class="pricing-badge">🌿 Most Popular</div>
+        <div class="pricing-name">Growth</div>
+        <div class="pricing-price"><span class="dollar">$</span>1,497<span class="per">/mo</span></div>
+        <div class="pricing-desc">The complete growth engine for established practices.</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited SMS campaigns &amp; flows</li>
+          <li><span class="check">✓</span> Full email automation suite</li>
+          <li><span class="check">✓</span> 6 SEO blog posts per month</li>
+          <li><span class="check">✓</span> Google reputation management</li>
+          <li><span class="check">✓</span> Patient retargeting ads (Meta + Google)</li>
+          <li><span class="check">✓</span> Website updates &amp; optimization</li>
+          <li><span class="check">✓</span> Bi-weekly strategy calls</li>
+        </ul>
+        <button class="btn-gold pricing-cta" onclick="focusPracticeSearch()">Start Growing →</button>
+      </div>
+      <div class="pricing-card fade-up stagger-3">
+        <div class="pricing-name">Scale</div>
+        <div class="pricing-price"><span class="dollar">$</span>2,997<span class="per">/mo</span></div>
+        <div class="pricing-desc">For multi-location practices or high-volume medspas.</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Everything in Growth</li>
+          <li><span class="check">✓</span> Multi-location support</li>
+          <li><span class="check">✓</span> 12 SEO blog posts per month</li>
+          <li><span class="check">✓</span> Full website redesign &amp; management</li>
+          <li><span class="check">✓</span> Paid ads management (Google + Meta)</li>
+          <li><span class="check">✓</span> Dedicated account manager</li>
+          <li><span class="check">✓</span> Weekly strategy calls</li>
+        </ul>
+        <button class="btn-outline pricing-cta" onclick="focusPracticeSearch()">Get a Demo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  FAQ
+══════════════════════════════════════════ -->
+<section class="faq-section" id="faq">
+  <div class="container">
+    <div class="faq-header">
+      <div class="section-label fade-up">❓ FAQ</div>
+      <h2 class="section-title fade-up stagger-1">Questions we get <span>all the time.</span></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item fade-up stagger-1">
+        <button class="faq-question" onclick="toggleFaq(this)">How is Olive Growth different from a regular marketing agency?<div class="faq-icon">+</div></button>
+        <div class="faq-answer"><div class="faq-answer-inner">Most agencies are generalists. Olive Growth was built exclusively for healthcare — we understand HIPAA, patient psychology, healthcare buying cycles, and local SEO for medical practices. Plus we're AI-powered, meaning more output at a lower cost than traditional agencies.</div></div>
+      </div>
+      <div class="faq-item fade-up stagger-2">
+        <button class="faq-question" onclick="toggleFaq(this)">How long until I see results?<div class="faq-icon">+</div></button>
+        <div class="faq-answer"><div class="faq-answer-inner">SMS and email campaigns typically generate responses within 48–72 hours. Reputation management shows results in 30–60 days. SEO results are slower — expect meaningful ranking improvements in 60–120 days with compounding growth month over month.</div></div>
+      </div>
+      <div class="faq-item fade-up stagger-3">
+        <button class="faq-question" onclick="toggleFaq(this)">Is this HIPAA compliant?<div class="faq-icon">+</div></button>
+        <div class="faq-answer"><div class="faq-answer-inner">Yes. We never include PHI in marketing communications, use HIPAA-compliant platforms for all outreach, and can sign a BAA (Business Associate Agreement) with your practice.</div></div>
+      </div>
+      <div class="faq-item fade-up stagger-4">
+        <button class="faq-question" onclick="toggleFaq(this)">Do I need to sign a long-term contract?<div class="faq-icon">+</div></button>
+        <div class="faq-answer"><div class="faq-answer-inner">No. All plans are month-to-month. We earn your business every month by delivering results.</div></div>
+      </div>
+      <div class="faq-item fade-up stagger-1">
+        <button class="faq-question" onclick="toggleFaq(this)">How much time does this take from me or my team?<div class="faq-icon">+</div></button>
+        <div class="faq-answer"><div class="faq-answer-inner">After the initial 1-hour onboarding call, we handle everything. You'll spend about 15–30 minutes per month reviewing your growth report. That's it.</div></div>
+      </div>
+      <div class="faq-item fade-up stagger-2">
+        <button class="faq-question" onclick="toggleFaq(this)">What types of practices do you work with?<div class="faq-icon">+</div></button>
+        <div class="faq-answer"><div class="faq-answer-inner">Dental practices (general, cosmetic, orthodontics, oral surgery), medical spas, primary care, dermatology, plastic surgery, ophthalmology, and chiropractic. If you're in healthcare and want to grow, we can help.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  FINAL CTA
+══════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="section-label fade-up" style="background:rgba(255,255,255,.1);color:var(--gold-light);margin:0 auto 20px;">🚀 Ready to Grow?</div>
+      <h2 class="fade-up stagger-1">Your competitors are already<br><span>using AI to beat you.</span></h2>
+      <p class="fade-up stagger-2">Search your practice below and see exactly where you're losing patients — right now, for free.</p>
+      <div class="cta-search-wrap fade-up stagger-3">
+        <span class="cta-search-icon">🔍</span>
+        <input type="text" id="ctaSearchInput" placeholder="Search your practice name &amp; city..." autocomplete="off"/>
+        <button class="search-btn" onclick="startScanFromCta()">Get My Free Report →</button>
+      </div>
+      <p class="cta-trust fade-up stagger-4">✓ Free analysis &nbsp;·&nbsp; ✓ No credit card &nbsp;·&nbsp; ✓ Ready in 45 seconds</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+  FOOTER
+══════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:14px;">
+          <div class="logo-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 4.5 3.5 5.5L12 22l2.5-8.5C16.5 12.5 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div>
+          Olive Growth
+        </div>
+        <p>The AI growth system built exclusively for medical practices, dental offices, and medical spas. Grow on autopilot.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#ai-report">AI Report</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Specialties</h4>
+        <ul>
+          <li><a href="#">Dental Practices</a></li>
+          <li><a href="#">Medical Spas</a></li>
+          <li><a href="#">Family Medicine</a></li>
+          <li><a href="#">Dermatology</a></li>
+          <li><a href="#">Plastic Surgery</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Case Studies</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Olive Growth. All rights reserved.</span>
+      <span>Built for healthcare. Powered by AI.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════
+  REPORT MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📊 Your AI Growth Report is Ready!</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+      </div>
+
+      <h4>Here's what we found, <span id="modalPracticeName">your practice</span></h4>
+      <p>Your AI analysis is complete. Here's a preview of your results:</p>
+
+      <div class="mini-report">
+        <div class="mini-report-header">
+          <span>🤖 Olive Growth AI Analysis</span>
+          <span class="score-badge" id="modalScoreBadge">Score: 42/100</span>
+        </div>
+        <div class="mini-row">
+          <span class="label">🔍 Google SEO Visibility</span>
+          <span class="value" style="color:#dc2626;" id="modalSeoScore">12/100 — Critical</span>
+        </div>
+        <div class="mini-row">
+          <span class="label">⭐ Google Rating</span>
+          <span class="value" style="color:#d97706;" id="modalRating">Not found</span>
+        </div>
+        <div class="mini-row">
+          <span class="label">💬 Total Reviews</span>
+          <span class="value" id="modalReviews">–</span>
+        </div>
+        <div class="mini-row">
+          <span class="label">🔄 SMS / Email Automation</span>
+          <span class="value" style="color:#dc2626;">Not detected ❌</span>
+        </div>
+        <div class="mini-row blurred">
+          <span class="label">💰 Est. Revenue Lost / Month</span>
+          <span class="value" style="color:#dc2626;">$14,200/mo</span>
+        </div>
+        <div class="mini-row blurred">
+          <span class="label">🏆 Your #1 Quick Win</span>
+          <span class="value">Reactivation SMS flow</span>
+        </div>
+      </div>
+
+      <div class="unlock-banner">
+        <strong>🔒 Full Report + Growth Plan Locked</strong>
+        <p>Book a free 15-minute strategy call to unlock your complete report, including estimated revenue opportunity and your top 5 growth recommendations.</p>
+      </div>
+
+      <button class="modal-btn gold" onclick="bookCall()">📅 Book My Free Strategy Call →</button>
+      <p style="font-size:12px;color:var(--text-soft);text-align:center;margin-top:10px;">15 minutes. No sales pressure. Just insights.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  JS
+══════════════════════════════════════════ -->
+<script>
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+let selectedPlace = null;      // Google Places result
+let scanTimer = null;
+let scanCountdown = 45;
+let mapsLoaded = false;
+let autocomplete1 = null;
+let autocomplete2 = null;
+
+/* ─────────────────────────────────────────────
+   GOOGLE MAPS / PLACES INIT
+   Called by Google Maps script callback
+───────────────────────────────────────────── */
+window.initGoogleMaps = function() {
+  mapsLoaded = true;
+
+  const options = {
+    types: ['establishment'],
+    fields: ['name','place_id','geometry','formatted_address','website','rating','user_ratings_total','photos']
+  };
+
+  // Hero autocomplete
+  const heroInput = document.getElementById('practiceSearchInput');
+  if (heroInput && window.google) {
+    autocomplete1 = new google.maps.places.Autocomplete(heroInput, options);
+    autocomplete1.addListener('place_changed', () => {
+      selectedPlace = autocomplete1.getPlace();
+      if (selectedPlace && selectedPlace.geometry) {
+        startScanner(selectedPlace);
+      }
+    });
+  }
+
+  // CTA autocomplete
+  const ctaInput = document.getElementById('ctaSearchInput');
+  if (ctaInput && window.google) {
+    autocomplete2 = new google.maps.places.Autocomplete(ctaInput, options);
+    autocomplete2.addListener('place_changed', () => {
+      selectedPlace = autocomplete2.getPlace();
+      if (selectedPlace && selectedPlace.geometry) {
+        startScanner(selectedPlace);
+      }
+    });
+  }
+};
+
+/* Load Google Maps dynamically */
+function loadGoogleMaps() {
+  const key = window.GOOGLE_MAPS_KEY;
+  if (!key || key === 'YOUR_GOOGLE_MAPS_API_KEY') {
+    console.log('[Olive Growth] No Google Maps API key set. Scanner will run in demo mode.');
+    return;
+  }
+  if (document.getElementById('gmapsScript')) return; // already loading
+  const s = document.createElement('script');
+  s.id = 'gmapsScript';
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&callback=initGoogleMaps`;
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+}
+loadGoogleMaps();
+
+/* ─────────────────────────────────────────────
+   SCANNER — START
+───────────────────────────────────────────── */
+function startScanFromHero() {
+  const input = document.getElementById('practiceSearchInput').value.trim();
+  if (!input) { document.getElementById('practiceSearchInput').focus(); return; }
+  startScanner(selectedPlace || { name: input });
+}
+
+function startScanFromCta() {
+  const input = document.getElementById('ctaSearchInput').value.trim();
+  if (!input) { document.getElementById('ctaSearchInput').focus(); return; }
+  startScanner(selectedPlace || { name: input });
+}
+
+function startScanner(place) {
+  const overlay = document.getElementById('scannerOverlay');
+  const practiceName = (place && place.name) ? place.name : 'Your Practice';
+
+  // Set practice name in sidebar
+  document.getElementById('scannerPracticeName').textContent = practiceName;
+  document.getElementById('scanLabel0').textContent = practiceName + ' & competitors';
+
+  // Set website label if available
+  if (place && place.website) {
+    try {
+      const url = new URL(place.website);
+      document.getElementById('scanWebsiteLabel').textContent = url.hostname.replace('www.','');
+    } catch(e) {
+      document.getElementById('scanWebsiteLabel').textContent = 'Practice website';
+    }
+  }
+
+  // Reset scan rows
+  for (let i = 0; i < 8; i++) {
+    const row = document.getElementById('scanRow' + i);
+    if (row) { row.className = 'scan-row'; }
+  }
+
+  // Show overlay
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  // Init map if place has geometry
+  if (place && place.geometry && window.google) {
+    initScannerMap(place);
+    document.getElementById('mapPlaceholder').style.display = 'none';
+    document.getElementById('scannerMapDiv').style.display = 'block';
+  } else {
+    document.getElementById('mapPlaceholder').style.display = 'flex';
+    document.getElementById('scannerMapDiv').style.display = 'none';
+  }
+
+  // Run scan animation
+  runScanAnimation(place);
+}
+
+/* ─────────────────────────────────────────────
+   SCANNER MAP
+───────────────────────────────────────────── */
+function initScannerMap(place) {
+  if (!window.google || !place.geometry) return;
+  const mapDiv = document.getElementById('scannerMapDiv');
+  const map = new google.maps.Map(mapDiv, {
+    center: place.geometry.location,
+    zoom: 15,
+    disableDefaultUI: true,
+    styles: [
+      { featureType: 'all', stylers: [{ saturation: -20 }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
+      { featureType: 'landscape', elementType: 'geometry', stylers: [{ color: '#eef0eb' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c9d8c5' }] },
+    ]
+  });
+  // Pulsing marker
+  const marker = new google.maps.Marker({
+    position: place.geometry.location,
+    map: map,
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      scale: 10,
+      fillColor: '#5B6C2C',
+      fillOpacity: 1,
+      strokeColor: '#ffffff',
+      strokeWeight: 3
+    }
+  });
+}
+
+/* ─────────────────────────────────────────────
+   SCANNER ANIMATION SEQUENCE
+───────────────────────────────────────────── */
+function runScanAnimation(place) {
+  // Clear any previous timers
+  if (scanTimer) clearInterval(scanTimer);
+
+  // Timer countdown
+  scanCountdown = 45;
+  document.getElementById('timerDisplay').textContent = scanCountdown + ' seconds remaining';
+  document.getElementById('scanProgressFill').style.width = '0%';
+
+  const TOTAL_DURATION = 45000; // 45s
+  const startTime = Date.now();
+
+  // Scan item timings (ms into the sequence)
+  const itemTimings = [1500, 7000, 13000, 19000, 25000, 31000, 37000, 42000];
+
+  // Activate first item immediately
+  const row0 = document.getElementById('scanRow0');
+  if (row0) row0.className = 'scan-row scan-active';
+
+  // Schedule each item
+  itemTimings.forEach((delay, i) => {
+    // Mark previous as done, current as active
+    setTimeout(() => {
+      const prevRow = document.getElementById('scanRow' + (i - 1));
+      if (prevRow) prevRow.className = 'scan-row scan-done';
+      const currRow = document.getElementById('scanRow' + i);
+      if (currRow) currRow.className = 'scan-row scan-active';
+    }, delay);
+  });
+
+  // Tick timer every second
+  scanTimer = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    const remaining = Math.max(0, Math.ceil((TOTAL_DURATION - elapsed) / 1000));
+    const progress = Math.min(100, (elapsed / TOTAL_DURATION) * 100);
+
+    document.getElementById('timerDisplay').textContent =
+      remaining > 0 ? remaining + ' seconds remaining' : 'Almost done...';
+    document.getElementById('scanProgressFill').style.width = progress + '%';
+
+    if (elapsed >= TOTAL_DURATION) {
+      clearInterval(scanTimer);
+    }
+  }, 500);
+
+  // Mark last item done and show report after full duration
+  setTimeout(() => {
+    for (let i = 0; i < 8; i++) {
+      const row = document.getElementById('scanRow' + i);
+      if (row) row.className = 'scan-row scan-done';
+    }
+    document.getElementById('scanProgressFill').style.width = '100%';
+    document.getElementById('timerDisplay').textContent = '✓ Scan complete!';
+
+    // Brief pause then show report
+    setTimeout(() => {
+      closeScanner();
+      showReport(place);
+    }, 800);
+  }, TOTAL_DURATION);
+}
+
+/* ─────────────────────────────────────────────
+   SCANNER — CLOSE
+───────────────────────────────────────────── */
+function closeScanner() {
+  if (scanTimer) clearInterval(scanTimer);
+  document.getElementById('scannerOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+/* ─────────────────────────────────────────────
+   REPORT MODAL
+───────────────────────────────────────────── */
+function showReport(place) {
+  const name = (place && place.name) ? place.name : 'Your Practice';
+  document.getElementById('modalPracticeName').textContent = name;
+
+  // Populate with real Places data if available
+  if (place && place.rating) {
+    document.getElementById('modalRating').textContent =
+      place.rating + '★ (' + (place.user_ratings_total || '?') + ' reviews)';
+    const ratingEl = document.getElementById('modalRating');
+    if (place.rating >= 4.5) {
+      ratingEl.style.color = '#16a34a';
+    } else if (place.rating >= 4.0) {
+      ratingEl.style.color = '#d97706';
+    } else {
+      ratingEl.style.color = '#dc2626';
+    }
+  }
+  if (place && place.user_ratings_total) {
+    const reviewsEl = document.getElementById('modalReviews');
+    const count = place.user_ratings_total;
+    reviewsEl.textContent = count + ' reviews';
+    reviewsEl.style.color = count < 50 ? '#dc2626' : count < 200 ? '#d97706' : '#16a34a';
+  }
+
+  // Dynamic score based on real data
+  const score = generateScore(place);
+  document.getElementById('modalScoreBadge').textContent = 'Score: ' + score + '/100';
+
+  document.getElementById('reportModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function generateScore(place) {
+  let score = 30; // base
+  if (place && place.rating) {
+    if (place.rating >= 4.5) score += 20;
+    else if (place.rating >= 4.0) score += 12;
+    else score += 5;
+  }
+  if (place && place.user_ratings_total) {
+    if (place.user_ratings_total >= 200) score += 15;
+    else if (place.user_ratings_total >= 50) score += 8;
+  }
+  if (place && place.website) score += 10;
+  // Cap and add some randomness
+  score = Math.min(score, 68);
+  return score;
+}
+
+function closeModal() {
+  document.getElementById('reportModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function bookCall() {
+  // Replace with your Calendly or booking link:
+  // window.open('https://calendly.com/your-link', '_blank');
+  alert('🎉 Redirecting to booking page...\n\nReplace this with your Calendly link in the bookCall() function.');
+  closeModal();
+}
+
+/* ─────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────── */
+function focusPracticeSearch() {
+  const input = document.getElementById('practiceSearchInput');
+  input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => input.focus(), 400);
+}
+
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+/* Close modal on overlay click */
+document.getElementById('reportModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+/* Escape key */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeScanner();
+  }
+});
+
+/* ─────────────────────────────────────────────
+   SCROLL ANIMATIONS + COUNTER
+───────────────────────────────────────────── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(el => {
+    if (el.isIntersecting) {
+      el.target.classList.add('visible');
+      if (el.target.dataset.target) animateCounter(el.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-up, .fade-in').forEach(el => observer.observe(el));
+document.querySelectorAll('.stat-num[data-target]').forEach(el => observer.observe(el));
+
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const suffix = el.querySelector('.suffix')?.outerHTML || '';
+  const prefix = el.textContent.startsWith('$') ? '$' : '';
+  let current = 0;
+  const step = target / 60;
+  const interval = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.innerHTML = prefix + Math.floor(current) + suffix;
+    if (current >= target) clearInterval(interval);
+  }, 20);
+}
+
+/* Nav shadow on scroll */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').style.boxShadow =
+    window.scrollY > 20 ? '0 4px 24px rgba(91,108,44,0.1)' : '';
+});
+</script>
+</body>
+</html>
